@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    # Must match the Trusted Publishing policy on the Marketplace publisher.
+    environment: marketplace
+    # Only this job can ask for a token, and it runs none of the build's dependencies.
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+      - name: Check the tag matches the packaged version
+        run: test -f "superwatch-${GITHUB_REF_NAME#v}-darwin-arm64.vsix"
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "superwatch-${GITHUB_REF_NAME#v}-darwin-arm64.vsix"

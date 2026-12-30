@@ -130,6 +130,11 @@ Regenerate the screenshots and the demo (the demo needs ffmpeg):
 node scripts/build-webview.mjs --harness && node scripts/screenshots.mjs && node scripts/demo-gif.mjs
 ```
 
+Releases go to the Marketplace from GitHub Actions: pushing a `v<version>` tag runs
+`.github/workflows/release.yml`, which tests, packages and publishes with Trusted Publishing (no
+stored token). The publisher needs a policy for this repository, `release.yml` and the
+`marketplace` environment.
+
 After changing Rust dependencies, regenerate the license notices (packaging checks them):
 
 ```sh

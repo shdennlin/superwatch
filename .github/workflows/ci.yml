@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # release.yml runs this before it publishes, and takes the package from it.
+  workflow_call:
 
 permissions:
   contents: read
@@ -26,3 +28,8 @@ jobs:
       - run: bun run test:unit
       - run: bun run test:addon
       - run: bun run test:ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: artifacts/*.vsix
+          if-no-files-found: error
