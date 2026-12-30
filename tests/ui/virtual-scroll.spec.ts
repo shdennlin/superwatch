@@ -7,7 +7,10 @@ const table = (page: Page) => page.locator('.repository.full .history');
 const rows = (page: Page) => table(page).locator('button.commit');
 const row = (page: Page, i: number) => table(page).getByRole('button', { name: new RegExp(`^\\w+ deep ${i}\\b`) });
 const inView = (page: Page, i: number) => expect(row(page, i)).toBeInViewport();
-const scrollRows = (page: Page, i: number) => table(page).evaluate((n, at) => {
+/** Finds the table and scrolls it in one step inside the page: a redraw between the two
+ * would leave the scroll on a table that is no longer shown. */
+const scrollRows = (page: Page, i: number) => page.evaluate((at) => {
+  const n = document.querySelector('.repository.full .history')!;
   n.scrollTop = at * parseFloat(getComputedStyle(n).getPropertyValue('--row'));
 }, i);
 
@@ -27,7 +30,7 @@ test('only the rows near the view are built, and the table scrolls through all o
   await scrollRows(page, 1500);
   await inView(page, 1505);
   await expect(table(page).locator('svg.lanes [data-node]').first()).toBeAttached();
-  await table(page).evaluate((n) => { n.scrollTop = n.scrollHeight; });
+  await scrollRows(page, 1_000_000); // past the end: the browser stops at the bottom
   await inView(page, 2999);
   await expect(row(page, 2999).locator('..')).toHaveAttribute('aria-posinset', '3000');
   await expect(row(page, 2999).locator('..')).toHaveAttribute('aria-setsize', /^3[02]00$/); // 3200 once the end has loaded more

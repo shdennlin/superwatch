@@ -23,7 +23,8 @@ const expectCentred = async (page: Page, n: number) => {
   expect(Math.abs(r!.y + r!.height / 2 - (t!.y + t!.height / 2))).toBeLessThan(60);
 };
 const scrollTop = async (page: Page, value: number) => {
-  await table(page).evaluate((n, v) => { n.scrollTop = v; }, value);
+  // In one step inside the page, so a redraw cannot swap the table in between.
+  await page.evaluate((v) => { document.querySelector('.repository.full .history')!.scrollTop = v; }, value);
   // The page saves a moment after the scroll event; wait for the save, not for a time.
   await expect.poll(() => page.evaluate(() => Object.values(
     (window as unknown as { __viewState(): { tableScroll?: Record<string, number> } }).__viewState()?.tableScroll ?? {}))).toContain(value);
