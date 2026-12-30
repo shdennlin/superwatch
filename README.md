@@ -7,6 +7,12 @@
 A VS Code dashboard for a superproject and its Git submodules. It shows, on one page, what every
 repository and worktree is doing: what is in progress, what is not pushed, and what can be removed.
 
+Written in **Rust**: [gix](https://github.com/GitoxideLabs/gitoxide) reads the repositories
+in-process, loaded into VS Code as a Node-API addon, so no `git` process is started.
+
+Inspired by [Git Graph](https://github.com/mhutchie/vscode-git-graph) and
+[git-graph-rs](https://github.com/neophack/vscode-git-graph-rs); it contains no code from either.
+
 ![Superwatch: the overview grouped by feature, the wall, search, and a commit](docs/images/demo.gif)
 
 *The demo and screenshots use made-up data.*
@@ -62,6 +68,29 @@ and uncommitted changes.
 **Compare.** **Compare with origin/develop** shows what the branch changed since it left its base.
 The **▾** beside it (or **Compare with Another Branch…**) picks a different branch. To compare two
 commits, Cmd/Ctrl+click them.
+
+## Performance
+
+Reading a superproject with 14 repository positions, median of 15 runs:
+
+| | Superwatch engine | `git` CLI |
+|---|---:|---:|
+| First load, small history | **16 ms** | 570 ms |
+| First load, 20,000 commits | **84 ms** | 544 ms |
+| Refresh, small history | **12 ms** | 570 ms |
+| Refresh, 20,000 commits | **12 ms** | 545 ms |
+
+Apple M4 Pro, macOS 27.2, Git 2.98. The CLI column asks for comparable facts with one `git` process
+per command, one after another, so it shows the cost of that approach, not of Git itself.
+Reproduce with `bun run build:native && node scripts/benchmark.mjs`, which also checks the
+engine's answers against Git's.
+
+## Architecture
+
+![Webview, extension host and Rust engine, reading the superproject](docs/images/architecture.png)
+
+The page only draws. The extension host holds the state and asks the engine, which runs on its
+own threads, can be cancelled, and never writes.
 
 ## Keyboard
 
@@ -129,6 +158,9 @@ Regenerate the screenshots and the demo (the demo needs ffmpeg):
 ```sh
 node scripts/build-webview.mjs --harness && node scripts/screenshots.mjs && node scripts/demo-gif.mjs
 ```
+
+The architecture diagram is `docs/architecture.mmd`; after editing it, run
+`node scripts/architecture.mjs`.
 
 Releases go to the Marketplace from GitHub Actions: pushing a `v<version>` tag runs
 `.github/workflows/release.yml`, which tests, packages and publishes with Trusted Publishing (no

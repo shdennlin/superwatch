@@ -1,0 +1,7 @@
+flowchart LR
+  W["Webview<br/>overview, wall, graph"] <-->|messages| H["Extension host<br/>TypeScript"]
+  H <-->|"Node-API"| E["Native engine<br/>Rust + gix"]
+  E -->|read only| R[("Superproject<br/>submodules, worktrees")]
+  H -.->|"delete, after you confirm"| G["VS Code Git"]
+  G -.-> R
+  H -.->|"opt-in, read only"| A["api.github.com"]
