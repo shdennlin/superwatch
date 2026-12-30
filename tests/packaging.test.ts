@@ -70,6 +70,7 @@ test('tampered packages are rejected', { skip: !existsSync(vsix) }, () => {
     execFileSync('zip', ['-q', '-r', copy, ...Object.keys(files)], { cwd: stage });
     return checkPackage(copy, 'darwin-arm64').problems.join('\n');
   };
+  assert.match(variant('relative-image', { 'extension/readme.md': '![x](docs/images/x.png)' }), /relative link in README/);
   assert.match(variant('test-file', { 'extension/tests/leak.js': 'x' }), /unexpected file|forbidden/);
   assert.match(variant('source-map', { 'extension/out/extension.js.map': '{}' }), /unexpected file|forbidden/);
   assert.match(variant('other-target', { 'extension/native-bin/linux-x64/superwatch.node': 'x' }), /exactly native-bin/);

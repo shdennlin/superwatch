@@ -38,6 +38,16 @@ export function checkPackage(file, target) {
   for (const [required, pattern] of [['LICENSE', /^extension\/license(\.txt)?$/i], ['THIRD_PARTY_NOTICES.md', /^extension\/third_party_notices\.md$/i]]) {
     if (!zip.names.some((n) => pattern.test(n))) problems.push(`missing ${required}`);
   }
+  // The details page loads images over https only, and nothing beside the README is
+  // packaged, so every link and image in it has to be absolute.
+  const readme = zip.names.find((n) => /^extension\/readme\.md$/i.test(n));
+  if (!readme) problems.push('missing README.md');
+  else {
+    const text = zip.read(readme).toString('utf8');
+    for (const [, target] of text.matchAll(/(?:\]\(|\b(?:src|srcset|href)=["'])([^)"'\s]+)/g)) {
+      if (!/^(https:\/\/|mailto:|#)/.test(target)) problems.push(`relative link in README: ${target}`);
+    }
+  }
   const manifest = JSON.parse(zip.read('extension/package.json').toString('utf8'));
   if (manifest.private !== true) problems.push('package.json is not private');
   if (manifest.scripts) problems.push('package.json keeps scripts (none are needed at runtime)');

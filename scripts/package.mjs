@@ -54,9 +54,9 @@ try {
   rmSync(out, { force: true });
   const vscePackage = createRequire(import.meta.url).resolve('@vscode/vsce/package.json');
   const vsceBin = path.join(path.dirname(vscePackage), JSON.parse(readFileSync(vscePackage, 'utf8')).bin.vsce);
-  // Package only: no version argument, no publish, secret scanning left on.
-  run([vsceBin, 'package', '--target', target, '--out', out, '--no-dependencies', '--allow-missing-repository',
-    '--skip-license', '--no-rewrite-relative-links'], staging);
+  // Package only: no version argument, no publish, secret scanning left on. vsce rewrites
+  // the README's relative links to the `repository` in package.json.
+  run([vsceBin, 'package', '--target', target, '--out', out, '--no-dependencies', '--skip-license'], staging);
   run([path.join(root, 'scripts/check-package.mjs'), out, target]);
 } finally {
   rmSync(staging, { recursive: true, force: true });
