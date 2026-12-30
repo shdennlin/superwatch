@@ -16,16 +16,24 @@ jobs:
     runs-on: ubuntu-latest
     # Must match the Trusted Publishing policy on the Marketplace publisher.
     environment: marketplace
-    # Only this job can ask for a token, and it runs none of the build's dependencies.
+    # Only this job can ask for a token. It runs none of the build's dependencies: just vsce,
+    # from the lockfile in .github/release-tools, with install scripts off.
     permissions:
+      contents: read
       id-token: write
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          sparse-checkout: .github/release-tools
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - uses: actions/download-artifact@v4
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: .github/release-tools
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: vsix
       - name: Check the tag matches the packaged version
         run: test -f "superwatch-${GITHUB_REF_NAME#v}-darwin-arm64.vsix"
-      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "superwatch-${GITHUB_REF_NAME#v}-darwin-arm64.vsix"
+      - run: .github/release-tools/node_modules/.bin/vsce publish --oidc --packagePath "superwatch-${GITHUB_REF_NAME#v}-darwin-arm64.vsix"

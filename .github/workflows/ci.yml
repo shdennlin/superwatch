@@ -16,20 +16,21 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          bun-version: latest
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: cargo test --manifest-path native/core/Cargo.toml
       - run: bun run build:native
       # Before the unit tests: some of them inspect the built package.
       - run: bun run package:private
-      - run: bun run test:unit
-      - run: bun run test:addon
-      - run: bun run test:ui
-      - uses: actions/upload-artifact@v4
+      # Right after packaging, so nothing the tests run can change what gets published.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: vsix
           path: artifacts/*.vsix
           if-no-files-found: error
+      - run: bun run test:unit
+      - run: bun run test:addon
+      - run: bun run test:ui
