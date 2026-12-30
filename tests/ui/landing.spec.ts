@@ -24,7 +24,9 @@ const expectCentred = async (page: Page, n: number) => {
 };
 const scrollTop = async (page: Page, value: number) => {
   await table(page).evaluate((n, v) => { n.scrollTop = v; }, value);
-  await page.waitForTimeout(300); // past the page's scroll-saving delay
+  // The page saves a moment after the scroll event; wait for the save, not for a time.
+  await expect.poll(() => page.evaluate(() => Object.values(
+    (window as unknown as { __viewState(): { tableScroll?: Record<string, number> } }).__viewState()?.tableScroll ?? {}))).toContain(value);
 };
 
 for (const [name, extra] of [['at once', ''], ['late', '&historyDelay=300'], ['from the host queue', '&hostQueue=1&historyDelay=100']] as const) {
