@@ -34,6 +34,16 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: vsix
-      - name: Check the tag matches the packaged version
-        run: test -f "superwatch-${GITHUB_REF_NAME#v}-darwin-arm64.vsix"
-      - run: .github/release-tools/node_modules/.bin/vsce publish --oidc --packagePath "superwatch-${GITHUB_REF_NAME#v}-darwin-arm64.vsix"
+          # Outside the checkout: an artifact cannot overwrite the tools installed above.
+          path: ${{ runner.temp }}/vsix
+      - name: Publish the one package that matches the tag
+        env:
+          DIR: ${{ runner.temp }}/vsix
+        run: |
+          file="superwatch-${GITHUB_REF_NAME#v}-darwin-arm64.vsix"
+          if [ "$(ls -A "$DIR")" != "$file" ] || [ ! -f "$DIR/$file" ] || [ -L "$DIR/$file" ]; then
+            echo "Expected only $file, found:" >&2
+            ls -lA "$DIR" >&2
+            exit 1
+          fi
+          .github/release-tools/node_modules/.bin/vsce publish --oidc --packagePath "$DIR/$file"
