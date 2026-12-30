@@ -116,9 +116,9 @@ function compare(label, data, expected) {
     }
     const main = repo.checkouts.find((c) => c.kind === 'main');
     if (main?.head.value !== want.head) problems.push(`${rel}: head ${main?.head.value} vs ${want.head}`);
-    // Compare flag by flag (JSON key order differs between Rust and this oracle).
+    // Compare flag by flag: the engine counts files, this oracle only says whether any.
     const flags = ['staged', 'modified', 'untracked', 'conflicts'];
-    if (main?.status.state !== 'exact' || flags.some((f) => main.status.value[f] !== want.status[f])) {
+    if (main?.status.state !== 'exact' || flags.some((f) => (main.status.value[f] > 0) !== want.status[f])) {
       problems.push(`${rel}: status ${JSON.stringify(main?.status)} vs ${JSON.stringify(want.status)}`);
     }
     if (want.base && (main?.base.state !== 'exact' || main.base.value.ahead !== want.base.ahead || main.base.value.behind !== want.base.behind)) {
