@@ -205,6 +205,8 @@ export function controls(tab: Pick<TabView, 'pointerMode'>, view: PageView,
     input.type = 'radio';
     input.name = name;
     input.id = id;
+    // The id changes with every redraw; this is how the focus finds the control again.
+    input.dataset.focusKey = `history-mode:${mode}`;
     input.checked = (tab.pointerMode ? view.mode : 'recent') === mode;
     input.disabled = mode === 'pointer' && !tab.pointerMode;
     input.addEventListener('change', () => { if (input.checked) actions.setMode(mode); });

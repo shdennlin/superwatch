@@ -127,6 +127,8 @@ test('keyboard only: reach the mode control, switch to pointer and back', async 
   await page.getByRole('button', { name: 'Open services/m04', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(tab(page, 'services/m04')).toHaveAttribute('aria-selected', 'true');
+  // The page moves the focus to the HEAD row once its history arrives; go on after that.
+  await expect(page.locator('.repository.full button.commit:focus')).toBeVisible();
   const recent = page.getByRole('radio', { name: 'Recent' });
   await recent.focus();
   await page.keyboard.press('ArrowRight');
@@ -135,6 +137,15 @@ test('keyboard only: reach the mode control, switch to pointer and back', async 
   await page.getByRole('radio', { name: 'Pointer' }).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('radio', { name: 'Recent' })).toBeChecked();
+});
+
+test('the mode control keeps the focus through a redraw', async ({ page }) => {
+  await page.goto('/harness.html?fixture=twelve-repositories');
+  await page.getByRole('button', { name: 'Open services/m04', exact: true }).click();
+  await expect(page.locator('.repository.full button.commit:focus')).toBeVisible();
+  await page.getByRole('radio', { name: 'Recent' }).focus();
+  await page.evaluate(() => window.__send({ version: 1, type: 'trust', trusted: true }));
+  await expect(page.getByRole('radio', { name: 'Recent' })).toBeFocused();
 });
 
 test('status is conveyed by text, not colour alone', async ({ page }) => {
