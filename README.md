@@ -1,11 +1,15 @@
 # Superwatch
 
+[![License](https://img.shields.io/github/license/shdennlin/superwatch)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/shdennlin/superwatch)](https://github.com/shdennlin/superwatch/releases)
+[![Build and test](https://github.com/shdennlin/superwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/shdennlin/superwatch/actions/workflows/ci.yml)
+
 A VS Code dashboard for a superproject and its Git submodules. It shows, on one page, what every
 repository and worktree is doing: what is in progress, what is not pushed, and what can be removed.
 
-![Overview grouped by feature](docs/images/overview-feature.png)
+![Superwatch: the overview grouped by feature, the wall, search, and a commit](docs/images/demo.gif)
 
-*The screenshots use made-up data.*
+*The demo and screenshots use made-up data.*
 
 Released under the [MIT License](LICENSE). The licenses of the Rust crates in the native engine are
 in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -19,6 +23,8 @@ It changes a repository in one case only: **Delete Worktree** and **Delete Branc
 right-click menu, after you confirm, through VS Code's own Git extension.
 
 ## Overview
+
+![Overview grouped by feature](docs/images/overview-feature.png)
 
 One row per repository and worktree: branch, uncommitted changes, ahead/behind the upstream and
 the integration base, the pointer the superproject records, and pull requests.
@@ -118,10 +124,10 @@ bun run test:ui             # Playwright, in the installed Chrome
 cargo test --manifest-path native/core/Cargo.toml
 ```
 
-Regenerate the screenshots above:
+Regenerate the screenshots and the demo (the demo needs ffmpeg):
 
 ```sh
-node scripts/build-webview.mjs --harness && node scripts/screenshots.mjs
+node scripts/build-webview.mjs --harness && node scripts/screenshots.mjs && node scripts/demo-gif.mjs
 ```
 
 After changing Rust dependencies, regenerate the license notices (packaging checks them):

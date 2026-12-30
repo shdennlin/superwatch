@@ -1,0 +1,28 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # darwin-arm64, the one target that has been tested by hand.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: cargo test --manifest-path native/core/Cargo.toml
+      - run: bun run build:native
+      # Before the unit tests: some of them inspect the built package.
+      - run: bun run package:private
+      - run: bun run test:unit
+      - run: bun run test:addon
+      - run: bun run test:ui
