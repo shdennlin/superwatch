@@ -1,5 +1,7 @@
 # Superwatch
 
+[![Marketplace](https://vsmarketplacebadges.dev/version/shdennlin.superwatch.svg)](https://marketplace.visualstudio.com/items?itemName=shdennlin.superwatch)
+[![Installs](https://vsmarketplacebadges.dev/installs/shdennlin.superwatch.svg)](https://marketplace.visualstudio.com/items?itemName=shdennlin.superwatch)
 [![License](https://img.shields.io/github/license/shdennlin/superwatch)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/shdennlin/superwatch)](https://github.com/shdennlin/superwatch/releases)
 [![Build and test](https://github.com/shdennlin/superwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/shdennlin/superwatch/actions/workflows/ci.yml)
@@ -129,8 +131,10 @@ read-only requests, at most once a minute.
 
 ## Install
 
-Install the VSIX that matches the machine running the workspace (for Remote SSH or containers,
-the remote host, not your own machine):
+Search for **superwatch** in the Extensions view, or get it from the
+[Marketplace](https://marketplace.visualstudio.com/items?itemName=shdennlin.superwatch). The same VSIX is on the
+[releases page](https://github.com/shdennlin/superwatch/releases); install it on the machine running
+the workspace (for Remote SSH or containers, the remote host, not your own machine):
 
 ```sh
 code --install-extension superwatch-<version>-<target>.vsix
