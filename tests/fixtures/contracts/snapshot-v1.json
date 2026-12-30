@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "generation": 1,
+  "rootId": "workspace-root",
+  "revision": "HEAD",
+  "resolvedRevision": "0123456789abcdef0123456789abcdef01234567",
+  "takenAt": "2026-11-17T01:00:00Z",
+  "repositories": [
+    {
+      "id": "root",
+      "parentId": null,
+      "relativePath": ".",
+      "parentCommit": null,
+      "pointer": null,
+      "checkouts": [
+        {
+          "id": "root-main",
+          "repoId": "root",
+          "label": "superwatch",
+          "path": "/fixture/superwatch",
+          "kind": "main",
+          "branch": {
+            "state": "exact",
+            "value": "main"
+          },
+          "head": {
+            "state": "exact",
+            "value": "0123456789abcdef0123456789abcdef01234567"
+          },
+          "headTime": {
+            "state": "exact",
+            "value": 1763300000
+          },
+          "status": {
+            "state": "exact",
+            "value": {
+              "staged": 0,
+              "modified": 0,
+              "untracked": 0,
+              "conflicts": 0
+            }
+          },
+          "upstream": {
+            "state": "unavailable",
+            "reason": "missingRef",
+            "message": "No upstream configured"
+          },
+          "base": {
+            "state": "exact",
+            "value": {
+              "ref": "refs/heads/main",
+              "oid": "0123456789abcdef0123456789abcdef01234567",
+              "ahead": 0,
+              "behind": 0
+            }
+          },
+          "locked": false,
+          "prunable": false,
+          "mismatch": {
+            "state": "exact",
+            "value": false
+          },
+          "pointerCounts": {
+            "state": "unavailable",
+            "reason": "unsupported",
+            "message": "not applicable: the root has no recorded pointer"
+          },
+          "unpushed": {
+            "state": "exact",
+            "value": {
+              "warning": false,
+              "count": 0,
+              "recent": [],
+              "more": 0
+            }
+          },
+          "pullRequests": {
+            "state": "exact",
+            "value": {
+              "recent": [
+                {
+                  "number": 82,
+                  "subject": "Merge pull request #82 from example/feature",
+                  "oid": "0123456789abcdef0123456789abcdef01234567",
+                  "time": 1763300000
+                }
+              ],
+              "scanned": 3
+            }
+          },
+          "web": {
+            "host": "github.com",
+            "owner": "example",
+            "name": "superproject"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "code": "detached",
+          "message": "An auxiliary checkout is detached"
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "parentId": "root",
+      "relativePath": "modules/core",
+      "parentCommit": "0123456789abcdef0123456789abcdef01234567",
+      "pointer": {
+        "state": "exact",
+        "value": {
+          "oid": "abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+          "subject": "Update core implementation",
+          "date": "2026-11-16T12:00:00Z",
+          "ancestor": {
+            "state": "incomplete",
+            "reason": "shallow",
+            "message": "The shallow boundary hides ancestry"
+          }
+        }
+      },
+      "checkouts": [
+        {
+          "id": "core-main",
+          "repoId": "core",
+          "label": "core",
+          "path": "/fixture/core",
+          "kind": "main",
+          "branch": {
+            "state": "exact",
+            "value": "main"
+          },
+          "head": {
+            "state": "exact",
+            "value": "abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd"
+          },
+          "headTime": {
+            "state": "exact",
+            "value": 1763300000
+          },
+          "status": {
+            "state": "exact",
+            "value": {
+              "staged": 0,
+              "modified": 0,
+              "untracked": 0,
+              "conflicts": 0
+            }
+          },
+          "upstream": {
+            "state": "unavailable",
+            "reason": "missingRef",
+            "message": "No upstream configured"
+          },
+          "base": {
+            "state": "exact",
+            "value": {
+              "ref": "refs/heads/main",
+              "oid": "abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+              "ahead": 0,
+              "behind": 0
+            }
+          },
+          "locked": false,
+          "prunable": false,
+          "mismatch": {
+            "state": "exact",
+            "value": false
+          },
+          "pointerCounts": {
+            "state": "exact",
+            "value": {
+              "ahead": 2,
+              "behind": 0
+            }
+          },
+          "unpushed": {
+            "state": "exact",
+            "value": {
+              "warning": false,
+              "count": 0,
+              "recent": [],
+              "more": 0
+            }
+          },
+          "pullRequests": {
+            "state": "unavailable",
+            "reason": "missingRef",
+            "message": "refs/remotes/origin/develop does not exist"
+          },
+          "web": null
+        }
+      ],
+      "issues": [
+        {
+          "code": "shallow",
+          "message": "History is shallow"
+        }
+      ]
+    }
+  ],
+  "localOnly": true
+}

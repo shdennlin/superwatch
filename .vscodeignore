@@ -1,0 +1,13 @@
+# Packaging uses a clean staging directory (scripts/package.mjs); these rules are a
+# second line of defence if vsce is ever run from the source tree.
+**
+!package.json
+!README.md
+!out/**/*.js
+!media/main.js
+!media/styles.css
+!assets/icon.png
+!assets/tab-dark.svg
+!assets/tab-light.svg
+!native-bin/**/superwatch.node
+out/**/*.map

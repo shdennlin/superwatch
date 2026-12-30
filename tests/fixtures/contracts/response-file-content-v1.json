@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "requestId": "req-6",
+  "generation": 1,
+  "ok": true,
+  "op": "fileContent",
+  "data": {
+    "version": 1,
+    "generation": 1,
+    "repoId": "core",
+    "checkoutId": "core-main",
+    "oid": "89abcdef0123456789abcdef0123456789abcdef",
+    "path": "src/<b>main</b>.rs",
+    "entry": "file",
+    "binary": false,
+    "size": 27,
+    "text": "fn main() {}\n// <script>x</script>\n",
+    "truncated": false
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "requestId": "req-1",
+  "generation": 1,
+  "ok": true,
+  "op": "history",
+  "data": {
+    "version": 1,
+    "generation": 1,
+    "repoId": "core",
+    "checkoutId": "core-main",
+    "mode": "pointer",
+    "commits": [
+      {
+        "oid": "89abcdef0123456789abcdef0123456789abcdef",
+        "parents": [
+          "0123456789abcdef0123456789abcdef01234567",
+          "fedcba9876543210fedcba9876543210fedcba98"
+        ],
+        "time": 1763341200,
+        "subject": "Merge side <b>branch</b>",
+        "refs": [
+          "refs/remotes/origin/develop"
+        ],
+        "author": "Ada Lovelace",
+        "authorTime": 1763341140
+      },
+      {
+        "oid": "0123456789abcdef0123456789abcdef01234567",
+        "parents": [],
+        "time": -5,
+        "subject": "root commit",
+        "refs": [],
+        "author": "Ada Lovelace",
+        "authorTime": -65
+      }
+    ],
+    "pointerOid": "0123456789abcdef0123456789abcdef01234567",
+    "checkoutOid": null,
+    "boundary": "scanLimit",
+    "frontier": [
+      "fedcba9876543210fedcba9876543210fedcba98"
+    ],
+    "continuation": null
+  }
+}

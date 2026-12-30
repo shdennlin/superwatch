@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "requestId": "req-5",
+  "generation": 1,
+  "ok": true,
+  "op": "commitDetails",
+  "data": {
+    "version": 1,
+    "generation": 1,
+    "repoId": "core",
+    "checkoutId": "core-main",
+    "oid": "89abcdef0123456789abcdef0123456789abcdef",
+    "parents": [
+      "0123456789abcdef0123456789abcdef01234567",
+      "fedcba9876543210fedcba9876543210fedcba98"
+    ],
+    "author": {
+      "name": "Ada <b>Lovelace</b>",
+      "email": "ada@example.invalid",
+      "time": 1763341140,
+      "offset": 28800
+    },
+    "committer": {
+      "name": "Grace Hopper",
+      "email": "grace@example.invalid",
+      "time": 1763341200,
+      "offset": -18000
+    },
+    "message": "Merge side <b>branch</b>\n\nBody with <script>x</script>",
+    "comparedTo": "0123456789abcdef0123456789abcdef01234567",
+    "files": [
+      {
+        "path": "assets/logo.png",
+        "change": "modified",
+        "entry": "file",
+        "additions": null,
+        "deletions": null,
+        "binary": true
+      },
+      {
+        "path": "src/<b>main</b>.rs",
+        "change": "added",
+        "entry": "file",
+        "additions": 12,
+        "deletions": 0,
+        "binary": false
+      },
+      {
+        "path": "vendor/mod",
+        "change": "modified",
+        "entry": "submodule",
+        "additions": null,
+        "deletions": null,
+        "binary": false
+      }
+    ],
+    "filesTruncated": false
+  }
+}

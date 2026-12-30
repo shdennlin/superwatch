@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-9",
+  "generation": 4,
+  "ok": false,
+  "error": {
+    "code": "changedDuringRefresh",
+    "message": "repositories changed during two consecutive reads"
+  }
+}

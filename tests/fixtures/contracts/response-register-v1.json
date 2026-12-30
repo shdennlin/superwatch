@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "requestId": "req-1",
+  "generation": 0,
+  "ok": true,
+  "op": "registerRoot",
+  "data": {
+    "rootId": "root-1",
+    "hashFormats": [
+      "sha1"
+    ],
+    "capabilities": [
+      "snapshot",
+      "history",
+      "worktrees"
+    ]
+  }
+}

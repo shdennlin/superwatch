@@ -1,0 +1,786 @@
+/* Superwatch dashboard. VS Code theme variables for surfaces and text; a fixed, vivid
+   lane palette for the graph (lines, nodes and ref labels share their lane colour).
+   Status is always written as text; colour only reinforces it. */
+:root {
+  --sw-lane-0: #3d9df2;
+  --sw-lane-1: #e0479e;
+  --sw-lane-2: #3cc35b;
+  --sw-lane-3: #e8962e;
+  --sw-lane-4: #a66cf0;
+  --sw-lane-5: #ef5a5a;
+  --sw-lane-6: #22b8b0;
+  --sw-lane-7: #c9b42c;
+  /* A quiet neutral line, independent of themes that colour panel borders. */
+  --sw-border: rgba(128, 128, 128, .18);
+  /* Corner radius of blocks; controls are a little tighter. */
+  --sw-round: 10px;
+  --sw-round-control: 7px;
+  --sw-control-h: 24px;
+  --sw-hover: var(--vscode-list-hoverBackground, rgba(128, 128, 128, .12));
+  --sw-muted: var(--vscode-descriptionForeground);
+  /* Search highlights: one pink for every page (Overview, walls, repository graphs). */
+  --sw-match: #ff79c6;
+  --sw-match-tint: color-mix(in srgb, var(--sw-match) 22%, transparent);
+  --sw-match-strong: color-mix(in srgb, var(--sw-match) 36%, transparent);
+  --sw-added: var(--vscode-gitDecoration-addedResourceForeground, #3cc35b);
+  --sw-deleted: var(--vscode-gitDecoration-deletedResourceForeground, #ef5a5a);
+  --sw-branch-integration: #4ea1f3;
+  --sw-branch-main: #b788f5;
+  --sw-branch-other: #f0a04b;
+  /* Features shared by several repositories (the Overview badge). Not pink (search),
+   * blue, purple or orange (branch groups). */
+  --sw-feature-0: #3fb950; --sw-feature-1: #22b8b0; --sw-feature-2: #d4c02c;
+  --sw-feature-3: #e5534b; --sw-feature-4: #8b9db5; --sw-feature-5: #c9a27e;
+}
+body.vscode-light { --sw-feature-0: #1d8a3a; --sw-feature-1: #0f817b; --sw-feature-2: #8a7a00; --sw-feature-3: #c42b2b; --sw-feature-4: #566a85; --sw-feature-5: #8a6338; }
+body.vscode-light { --sw-branch-integration: #0b62b0; --sw-branch-main: #7a3ec2; --sw-branch-other: #9a5200; }
+body.vscode-high-contrast { --sw-branch-integration: #6fc3ff; --sw-branch-main: #d5b3ff; --sw-branch-other: #ffb454; }
+body.vscode-light { --sw-lane-0: #0a6fc2; --sw-lane-1: #b8237a; --sw-lane-2: #1d8a3a; --sw-lane-3: #b86a00; --sw-lane-4: #7c3fc9; --sw-lane-5: #c42b2b; --sw-lane-6: #0f817b; --sw-lane-7: #8a7a00; }
+.lane-0 { --lane: var(--sw-lane-0); } .lane-1 { --lane: var(--sw-lane-1); } .lane-2 { --lane: var(--sw-lane-2); } .lane-3 { --lane: var(--sw-lane-3); }
+.lane-4 { --lane: var(--sw-lane-4); } .lane-5 { --lane: var(--sw-lane-5); } .lane-6 { --lane: var(--sw-lane-6); } .lane-7 { --lane: var(--sw-lane-7); }
+
+* { box-sizing: border-box; }
+body.vscode-high-contrast { --sw-border: var(--vscode-contrastBorder, #6fc3df); }
+/* VS Code styles <code> as a preformatted chip; hashes and IDs here are plain text. */
+code { font-family: var(--vscode-editor-font-family); background: none; color: inherit; padding: 0; border-radius: 0; font-size: inherit; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.strong { font-weight: 600; }
+body { font-family: var(--vscode-font-family); font-size: var(--sw-font-size, 14px); color: var(--vscode-foreground); background: var(--vscode-editor-background); padding: 0 10px 12px; margin: 0; }
+/* One top row on every page: name, page tabs, last-read time, picker, new page. */
+header.brand { flex: none; padding: 0 10px 0 0; }
+h1 { font-size: 1em; font-weight: 700; margin: 0; letter-spacing: -.01em; cursor: default; }
+.updated { flex: none; font-size: max(12px, .92em); white-space: nowrap; }
+.top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 8px 0; }
+.top-row .banner { flex-basis: 100%; }
+.tabs + .banner { margin: 6px 0 0; }
+h2 { font-size: 1.1em; font-weight: 600; margin: 10px 0 8px; }
+.muted, .more, .note { color: var(--sw-muted); }
+/* Recency of HEAD's commit: the freshest level is the strongest, older levels fade. */
+.recency-0 { color: var(--vscode-charts-green, var(--sw-title)); font-weight: 600; }
+.recency-1 { color: var(--sw-title); }
+.recency-2 { color: var(--sw-title); opacity: 0.8; }
+.recency-3 { color: var(--sw-muted); }
+.recency-4 { color: var(--sw-muted); }
+/* Overview column order: drag a header to move its column; the mark shows where it lands. */
+.overview thead th.reorderable { cursor: grab; }
+.overview thead th.dragging { opacity: 0.5; }
+.overview thead th.drop-before { box-shadow: inset 2px 0 0 var(--vscode-focusBorder, var(--sw-title)); }
+.overview thead th.drop-after { box-shadow: inset -2px 0 0 var(--vscode-focusBorder, var(--sw-title)); }
+.notice { padding: 10px 12px; border: 1px solid var(--sw-border); border-radius: var(--sw-round); }
+.error { color: var(--vscode-errorForeground); }
+.warning { color: var(--vscode-editorWarning-foreground, var(--vscode-foreground)); }
+.ok { color: var(--vscode-testing-iconPassed, #3cc35b); }
+.changed { color: var(--vscode-gitDecoration-modifiedResourceForeground, var(--vscode-foreground)); }
+.banner { padding: 6px 10px; border-left: 3px solid var(--vscode-inputValidation-errorBorder, currentColor); background: var(--vscode-inputValidation-errorBackground, transparent); }
+code, .hash { font-family: var(--vscode-editor-font-family); }
+
+/* ---- buttons and inputs: native look ---- */
+button { font: inherit; color: var(--vscode-foreground); background: none; border: 1px solid transparent; border-radius: var(--sw-round-control); padding: 1px 6px; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--vscode-toolbar-hoverBackground, var(--sw-hover)); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, [tabindex]:focus-visible, select:focus-visible, input:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+button.link { color: var(--vscode-textLink-foreground); padding: 0 4px; }
+button.link:hover { text-decoration: underline; background: none; }
+button.secondary, .page-controls button { color: var(--vscode-button-secondaryForeground, var(--vscode-foreground)); background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, .18)); padding: 2px 10px; }
+button.secondary:hover, .page-controls button:hover { background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, .28)); }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 5px; color: var(--vscode-icon-foreground, var(--vscode-foreground)); }
+.danger, .page-controls .danger { color: var(--vscode-errorForeground); }
+select.dropdown { font: inherit; color: var(--vscode-dropdown-foreground, var(--vscode-foreground)); background: var(--vscode-dropdown-background, var(--vscode-editor-background)); border: 1px solid var(--vscode-dropdown-border, var(--sw-border)); border-radius: var(--sw-round-control); padding: 2px 4px; max-width: 18em; }
+input[type="number"], input[type="search"] { font: inherit; color: var(--vscode-input-foreground, var(--vscode-foreground)); background: var(--vscode-input-background, transparent); border: 1px solid var(--vscode-input-border, var(--sw-border)); border-radius: var(--sw-round-control); padding: 2px 6px; }
+input[type="checkbox"] { accent-color: var(--vscode-checkbox-background, var(--vscode-focusBorder)); }
+
+/* ---- page tabs ---- */
+.tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; border-bottom: 1px solid var(--sw-border); }
+/* The tabs keep a usable width; on a narrow panel the row wraps instead of hiding them. */
+.tablist { display: flex; overflow-x: auto; flex: 1 1 16em; min-width: 0; scrollbar-width: none; scroll-padding-left: var(--fixed, 0px); }
+.tablist::-webkit-scrollbar { display: none; }
+.tablist.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.tablist.more-left { mask-image: linear-gradient(to right, #000 var(--fixed), transparent var(--fixed), #000 calc(var(--fixed) + 28px)); }
+.tablist.more-left.more-right { mask-image: linear-gradient(to right, #000 var(--fixed), transparent var(--fixed), #000 calc(var(--fixed) + 28px), #000 calc(100% - 28px), transparent); }
+.tab-item { display: flex; align-items: center; white-space: nowrap; border-radius: 999px; transition: background-color 120ms; }
+.tab-item:hover { background: var(--sw-hover); }
+/* The selected page reads as a tab: its own background and a strong underline. */
+.tab-item.selected { background: color-mix(in srgb, var(--vscode-focusBorder) 22%, transparent); }
+/* Opaque, so the tabs scrolling under do not show through (hover and selection tint over it). */
+.tab-item.fixed { position: sticky; z-index: 1; flex: none; background: var(--vscode-editor-background); }
+.tab-item.fixed:hover { background: linear-gradient(var(--sw-hover), var(--sw-hover)), var(--vscode-editor-background); }
+.tab-item.fixed.selected { background: linear-gradient(color-mix(in srgb, var(--vscode-focusBorder) 22%, transparent), color-mix(in srgb, var(--vscode-focusBorder) 22%, transparent)), var(--vscode-editor-background); }
+.tab-item.unavailable .tab { font-style: italic; color: var(--sw-muted); }
+.tab { color: var(--sw-muted); padding: 4px 12px 4px 6px; border-radius: 999px; }
+.tab:hover { background: none; }
+.tab-number { display: inline-block; min-width: 1.6em; margin-right: 7px; border-radius: 999px; text-align: center; color: var(--sw-muted); font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--sw-muted) 16%, transparent); }
+.tab-item.selected .tab-number { color: var(--vscode-editor-background); background: var(--vscode-focusBorder); }
+.tab-item.selected .tab { color: var(--vscode-tab-activeForeground, var(--vscode-foreground)); font-weight: 700; }
+.close { color: var(--sw-muted); padding: 0 6px; }
+/* The tab row's right end: two small icon buttons. */
+.tabs .shortcuts-button, .tabs .go-to-page, .tabs .new-page { flex: none; width: 24px; height: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1; color: var(--vscode-foreground); }
+.tabs .new-page { color: var(--vscode-textLink-foreground); font-size: 18px; }
+.tabs .go-to-page:hover, .tabs .new-page:hover { background: var(--sw-hover); }
+.tabpanel { padding-top: 6px; }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.page-header h2 { margin: 8px 12px 8px 0; }
+.page-controls { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* ---- Overview and summary tables ---- */
+/* Columns fit their content (full branch names) instead of sharing the page width. */
+table.overview { border-collapse: collapse; width: auto; min-width: 60%; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.overview th, .overview td { text-align: left; vertical-align: middle; padding: 0 8px; height: 24px; border-bottom: 1px solid var(--sw-border); white-space: nowrap; }
+.overview thead th { height: 24px; font-weight: 600; font-size: max(12px, .92em); color: var(--vscode-foreground); position: sticky; top: 0; background: var(--vscode-editor-background); z-index: 2; }
+.overview tbody tr[data-kind="worktree"] { background: color-mix(in srgb, var(--sw-hover) 50%, transparent); }
+/* Hover and search colour the cells: a cell paints over the row's worktree tint. A search
+ * match is a strong tint with a bar on its left edge; the bar stays when the row is hovered. */
+.overview tbody tr.search-hit > * { background: var(--sw-match-tint); }
+.overview tbody tr[data-kind]:hover > * { background: var(--vscode-list-hoverBackground, rgba(128, 128, 128, .18)); }
+.overview .issue { font-weight: normal; font-size: max(12px, .92em); color: var(--vscode-editorWarning-foreground, var(--vscode-foreground)); white-space: normal; padding-bottom: 4px; }
+/* Repository column: the path is the link; nesting is drawn as a twig like the graph lanes. */
+.overview th.repo { position: relative; font-weight: normal; }
+.overview th.repo .path { padding: 0; font-weight: 600; color: var(--vscode-foreground); }
+.overview th.repo .path:hover { color: var(--vscode-textLink-foreground); text-decoration: underline; }
+.overview th.depth-0 .path { font-weight: 700; }
+.overview th.worktree .path { font-weight: normal; color: var(--sw-muted); }
+/* A linked worktree (or an independent clone) after the repository name: a quiet tag with the
+ * graph's "checked out here too" node, so the repository stays what is read first. */
+.linked-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px 0 6px; border: 1px solid var(--sw-border); border-radius: 10px;
+  font-weight: normal; font-size: max(12px, .92em); line-height: 1.45; color: var(--sw-muted); vertical-align: middle; }
+.path .linked-tag:not(:first-child) { margin-left: 8px; }
+.linked-tag .wt-mark { fill: none; stroke: var(--sw-lane-1); stroke-width: 1.6; flex: none; }
+.linked-tag.clone { border-style: dashed; border-color: var(--sw-muted); }
+.linked-tag.clone::after { content: 'clone'; font-size: .85em; text-transform: uppercase; letter-spacing: .04em; opacity: .8; }
+.overview th.repo .path:hover .linked-tag { border-color: currentColor; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
+.twig { position: absolute; width: 10px; height: 12px; top: 0; border-left: 2px solid var(--sw-lane-0); border-bottom: 2px solid var(--sw-lane-0); border-bottom-left-radius: 6px; opacity: .65; transform: translateX(-16px); }
+.overview th.worktree .twig { border-color: var(--sw-lane-1); }
+/* Tree indentation; must out-rank `.overview th` padding. */
+.overview th.depth-1 { padding-left: 34px; } .overview th.depth-2 { padding-left: 52px; } .overview th.depth-3 { padding-left: 70px; }
+.overview th.depth-4 { padding-left: 88px; } .overview th.depth-5 { padding-left: 106px; } .overview th.depth-6 { padding-left: 124px; }
+.overview .toggle { color: var(--sw-muted); padding: 0 4px; margin-left: 4px; }
+.pill { display: inline-block; padding: 0 7px; border: 1px solid var(--sw-border); border-radius: 999px; font-weight: 600; line-height: 1.4; max-width: 48em; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+/* Branch groups: integration blue, main purple, anything else (and detached HEAD) orange. */
+.kind-integration { --branch: var(--sw-branch-integration); }
+.kind-main { --branch: var(--sw-branch-main); }
+.kind-other { --branch: var(--sw-branch-other); }
+.pill.kind-integration, .pill.kind-main, .pill.kind-other, .chip.kind-integration, .chip.kind-main, .chip.kind-other {
+  border-color: var(--branch); color: var(--branch); background: color-mix(in srgb, var(--branch) 12%, transparent); }
+/* A feature shared by several repositories: a badge in the feature's colour, with a dot, that
+ * highlights every row of the feature (the others fade, except search matches). */
+.compare-branch { margin-left: 6px; padding: 0 6px; font-size: max(12px, .92em); line-height: 1.4; border-radius: 9px; cursor: pointer; }
+.compare-branch svg { display: inline-block; vertical-align: -2px; }
+.compare-other { margin-left: 2px; }
+/* The Base column's number, when there is something ahead to show. */
+.base-compare { padding: 0; cursor: pointer; }
+/* As tall as the text, so a row with these buttons is as tall as the others. */
+.base-compare, .base-diff { display: inline-flex; align-items: center; height: 1em; border: 0; vertical-align: middle; }
+.base-diff { margin-left: 4px; padding: 0 2px; color: var(--vscode-textLink-foreground); }
+.base-diff:hover { background: var(--sw-hover); }
+.feature-badge { margin-left: 6px; padding: 0 6px; font-size: max(11px, .85em); line-height: 1.4; border-radius: 9px; cursor: pointer;
+  color: var(--feature); border: 1px solid var(--feature); background: color-mix(in srgb, var(--feature) 12%, transparent); }
+.feature-badge::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: currentColor; }
+.feature-badge[aria-pressed="true"] { background: var(--feature); color: var(--vscode-editor-background, #1e1e1e); font-weight: 600; }
+.overview.feature-focus tbody tr[data-kind]:not(.feature-on):not(.search-hit) { opacity: .35; }
+.ab { display: inline-flex; gap: 8px; font-variant-numeric: tabular-nums; }
+.ab .zero { color: var(--sw-muted); opacity: .75; }
+.ab .up { color: var(--sw-lane-0); font-weight: 700; }
+.ab .down { color: var(--sw-lane-3); font-weight: 700; }
+.verdict.ok .words { color: var(--sw-muted); }
+.hash { font-family: var(--vscode-editor-font-family); font-size: max(12px, .92em); }
+details.unpushed summary { cursor: pointer; list-style: none; }
+details.unpushed summary::-webkit-details-marker { display: none; }
+details.unpushed summary::after { content: ' ▸'; color: var(--sw-muted); }
+details.unpushed[open] summary::after { content: ' ▾'; }
+.overview .preview { margin: 4px 0 6px; padding: 0; list-style: none; font-size: max(12px, .92em); }
+.overview .preview li { overflow: hidden; text-overflow: ellipsis; max-width: 28em; line-height: 1.5; }
+.overview .preview .hash { color: var(--sw-muted); }
+table.summary { margin: 4px 0 12px; }
+table.summary thead th { position: static; }
+
+/* ---- toolbar ---- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 5px 0; margin: 0; }
+.toolbar .tool { display: inline-flex; align-items: center; gap: 6px; }
+/* Compact pickers: light labels, short boxes (the open list still shows full names). */
+.toolbar .tool { gap: 4px; }
+.toolbar .tool > label { font-weight: normal; color: var(--vscode-foreground); font-size: 1em; }
+.toolbar select.dropdown { min-width: 6em; max-width: 11em; padding: 1px 2px; font-size: 1em; }
+/* Searchable multi-select: a trigger like a dropdown, and a panel with search, checked options and Clear. */
+.toolbar .multi { position: relative; }
+button.multi-trigger { font: inherit; color: var(--vscode-dropdown-foreground, var(--vscode-foreground)); background: var(--vscode-dropdown-background, var(--vscode-editor-background)); border: 1px solid var(--vscode-dropdown-border, var(--sw-border)); border-radius: var(--sw-round-control); padding: 1px 6px 1px 4px; min-width: 6em; max-width: 11em; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1em; cursor: pointer; }
+.multi-panel { position: absolute; top: 100%; left: 0; z-index: 40; margin-top: 2px; min-width: 16em; max-width: min(24em, 90vw); display: flex; flex-direction: column; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-foreground); border: 1px solid var(--vscode-widget-border, var(--sw-border)); border-radius: var(--sw-round); box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
+.multi-panel[hidden] { display: none; }
+.multi-search { margin: 6px; font: inherit; padding: 2px 6px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--sw-border)); border-radius: var(--sw-round-control); }
+.multi-list { list-style: none; margin: 0; padding: 2px 0; max-height: 16em; overflow: auto; }
+.multi-option { display: flex; gap: 6px; padding: 3px 8px; cursor: pointer; white-space: nowrap; font-size: 1em; }
+/* ↗ beside a repository name or a wall card's Open: leaves Superwatch for the host. */
+button.host-link { font: inherit; font-size: 1em; line-height: 1; padding: 0 4px; margin-left: 2px; color: var(--vscode-textLink-foreground, var(--vscode-foreground)); background: none; border: none; border-radius: 3px; cursor: pointer; }
+button.host-link:hover { text-decoration: underline; }
+button.host-link:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.multi-mode { display: flex; margin: 6px 6px 0; border: 1px solid var(--sw-border); border-radius: var(--sw-round-control); overflow: hidden; }
+button.multi-mode-option { flex: 1; font: inherit; font-size: 1em; padding: 2px 6px; background: none; color: var(--vscode-foreground); border: none; cursor: pointer; }
+button.multi-mode-option[aria-checked="true"] { background: var(--vscode-button-background, var(--sw-hover)); color: var(--vscode-button-foreground, var(--vscode-foreground)); font-weight: 700; }
+button.multi-mode-option:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -2px; }
+.multi-option[hidden] { display: none; }
+.multi-option:hover, .multi-option:focus-visible { background: var(--vscode-list-hoverBackground); outline: none; }
+.multi-option[aria-selected="true"] { font-weight: 700; }
+.multi-option .check { width: 1em; flex: none; color: var(--vscode-focusBorder); }
+.multi-foot { display: flex; justify-content: flex-end; border-top: 1px solid var(--sw-border); padding: 4px 6px; }
+.multi-foot button { font: inherit; font-size: 1em; }
+.toolbar .tool-icons { display: inline-flex; gap: 2px; margin-left: auto; white-space: nowrap; }
+.history-controls { border: none; padding: 0; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+
+.segmented { display: inline-flex; border: 1px solid var(--vscode-dropdown-border, var(--sw-border)); border-radius: var(--sw-round-control); overflow: hidden; }
+.segmented .seg { position: relative; display: inline-flex; }
+.segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segmented input:disabled { cursor: default; }
+.segmented label { padding: 2px 10px; }
+.segmented input:checked + label { background: var(--vscode-button-background, var(--vscode-focusBorder)); color: var(--vscode-button-foreground, #fff); }
+.segmented input:disabled + label { opacity: .45; cursor: default; }
+.segmented input:focus-visible + label { outline: 1px solid var(--vscode-focusBorder); outline-offset: -2px; }
+.history-controls .count { display: inline-flex; gap: 6px; align-items: center; }
+.history-controls input[type="number"] { width: 5em; }
+.find-bar { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+.find-input { width: 22em; }
+
+/* ---- commit table ---- */
+.history { --row: 24px; --graph-w: 56px; border: 1px solid var(--sw-border); border-radius: var(--sw-round); overflow: hidden; }
+.history.empty { padding: 10px 12px; }
+.history.compact { border: none; border-radius: 0; }
+/* Focused by script while the focused row is scrolled out of the drawn rows. */
+.history[data-virtual]:focus { outline: none; }
+.history-head, button.commit, div.commit { display: grid; grid-template-columns: var(--graph-w) minmax(0, 1fr) 10.5em 10em 6.5em; align-items: center; column-gap: 0; }
+.history.compact div.commit { grid-template-columns: var(--graph-w) minmax(0, 1fr) auto auto; cursor: pointer; }
+.history.compact div.commit:hover { background: var(--sw-hover); }
+.history.compact .cell.hash { color: var(--sw-muted); padding: 0 2px 0 4px; }
+/* Wall rows: a short commit age on the right, only when the card has room for it. */
+.commit .cell.age { color: var(--sw-muted); text-align: right; padding: 0 6px 0 4px; font-variant-numeric: tabular-nums; }
+.card { container-type: inline-size; }
+@container (max-width: 18em) { .history.compact .cell.age, .history.compact .cell.hash { display: none; } }
+/* The column header scrolls away with the rows (not pinned; decided 2026-11-18). */
+.history-head { font-weight: 700; background: var(--vscode-editorGroupHeader-tabsBackground, rgba(128, 128, 128, .08)); border-bottom: 1px solid var(--sw-border); position: relative; z-index: 3; }
+.history-head .cell { padding: 6px 8px; text-align: center; border-left: 1px solid var(--sw-border); }
+.history-head .cell:first-child { border-left: none; }
+/* The Date header cycles the column's time: a button that looks like the other labels. */
+.history-head button.date-head { font: inherit; font-weight: 700; color: inherit; background: none; border: none; cursor: pointer; width: 100%; padding: 6px 8px; text-align: center; }
+.history-head button.date-head:hover { color: var(--vscode-textLink-activeForeground, var(--vscode-textLink-foreground)); }
+.history-head button.date-head:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -2px; }
+.history-body { position: relative; }
+.history-body svg.lanes { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.history-body svg.lanes .node { pointer-events: all; }
+ol.commit-rows { list-style: none; margin: 0; padding: 0; }
+ol.commit-rows > li { height: var(--row); }
+ol.commit-rows > li.details-row { height: var(--details-h); }
+button.commit, div.commit { width: 100%; height: var(--row); padding: 0; border: none; border-radius: 0; text-align: left; white-space: nowrap; color: var(--vscode-foreground); font: inherit; }
+button.commit:hover { background: var(--sw-hover); }
+button.commit.selected { background: var(--vscode-list-inactiveSelectionBackground, var(--sw-hover)); }
+button.commit:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+.commit .cell { overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+.commit .cell.graph-cell { padding: 0; }
+.commit .desc { display: flex; align-items: center; gap: 5px; min-width: 0; padding-left: 4px; }
+.commit .subject { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.commit .hash { font-size: max(12px, .95em); }
+.commit.head .subject { font-weight: 700; }
+.commit.muted-row .subject, .commit.muted-row .date, .commit.muted-row .author, .commit.muted-row .hash { color: var(--sw-muted); }
+.commit.dimmed { opacity: .4; }
+.commit.search-hit { background: var(--sw-match-tint); }
+.commit.match { background: var(--sw-match-tint); }
+.commit.match.selected { background: var(--sw-match-strong); }
+
+/* lanes */
+.edge { fill: none; stroke: var(--lane); stroke-width: 2; }
+.edge.boundary { stroke-dasharray: 3 3; opacity: .8; }
+.node circle { fill: var(--lane); stroke: var(--vscode-editor-background); stroke-width: 1; }
+.node circle.checkout { fill: var(--vscode-editor-background); stroke: var(--lane); stroke-width: 2.5; }
+.node .pointer { fill: var(--lane); stroke: var(--vscode-foreground); stroke-width: 1.5; }
+.node[data-marker~="checkout"] .pointer { fill: var(--vscode-editor-background); stroke: var(--lane); stroke-width: 2.5; }
+.node.selected circle { stroke: var(--vscode-foreground); stroke-width: 2; }
+
+/* ref labels: lane-coloured icon cell and border, name on the page background */
+.ref { display: inline-flex; align-items: stretch; flex: none; height: calc(var(--row) - 6px); max-width: 22em; border: 1px solid var(--lane); border-radius: 999px; overflow: hidden; font-size: max(12px, .92em); line-height: 1; }
+.ref .ref-icon { display: inline-flex; align-items: center; padding: 0 4px; background: var(--lane); color: var(--vscode-editor-background); }
+.ref .ref-name { display: inline-flex; align-items: center; padding: 0 6px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.ref .ref-remote { display: inline-flex; align-items: center; padding: 0 6px; font-style: italic; border-left: 1px solid var(--lane); color: var(--sw-muted); }
+/* A branch checked out in a linked worktree: the graph's hollow checkout node after the name,
+   no box of its own; hover or focus shows the name, branch and path (the shared popover). */
+.ref .ref-worktree { display: inline-flex; align-items: center; flex: none; padding: 0 6px 0 2px; white-space: nowrap; }
+/* The mark: a hollow node in the lane's colour, the graph's own checkout symbol. */
+.wt-mark { flex: none; fill: var(--vscode-editor-background, #1e1e1e); stroke: var(--lane, var(--sw-muted)); stroke-width: 2; }
+/* The word that says what the node means: muted, small, no box. */
+.wt-word { color: var(--sw-muted); font-size: 12px; white-space: nowrap; }
+/* The linked worktrees of a repository on its wall card: the same node and a number, no box. */
+.worktree-count { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0 2px; color: var(--sw-muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.worktree-count .wt-mark { stroke: var(--sw-muted); width: 9px; height: 9px; }
+.worktree-count:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.popover .popover-path { display: block; font-family: var(--vscode-editor-font-family); font-size: 12px; word-break: break-all; color: var(--sw-muted); margin-bottom: 4px; }
+/* The checked-out branch: a doubled outline and heavier name. */
+.ref.current { box-shadow: 0 0 0 1.5px var(--lane); }
+.ref.current .ref-name { font-weight: 800; }
+.ref.remote .ref-name { font-weight: normal; font-style: italic; }
+.ref.tag .ref-name { font-weight: normal; }
+/* Marks beside a subject: a small HEAD tag (detached only) and the pointer diamond. */
+.marker { flex: none; font-size: max(12px, .8em); line-height: 1.3; }
+.marker.head { padding: 0 4px; border-radius: 3px; border: 1px solid currentColor; font-weight: 700; color: var(--vscode-foreground); }
+.marker.pointer { display: inline-flex; align-items: center; color: var(--vscode-textLink-foreground); cursor: default; }
+.marker.pointer svg { fill: currentColor; }
+
+/* details panel opened under the selected row */
+.details-row { position: relative; z-index: 2; }
+.commit-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; height: 100%; margin-left: var(--graph-w); border-top: 1px solid var(--sw-border); border-bottom: 1px solid var(--sw-border); border-left: 1px solid var(--sw-border); background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); }
+.commit-panel .meta, .commit-panel .files { overflow: auto; padding: 10px 14px; }
+.commit-panel .files { border-left: 1px solid var(--sw-border); }
+.commit-panel .close-details { align-self: start; margin: 6px; }
+.commit-details { margin: 0 0 12px; line-height: 1.55; }
+.meta-line { overflow-wrap: anywhere; }
+.meta-label { font-weight: 700; }
+.meta-line .parent { padding: 0; font: inherit; }
+.meta-line .parent:disabled { color: var(--sw-muted); text-decoration: none; opacity: 1; }
+.message { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; margin: 0; }
+.files-summary { margin: 0 0 6px; }
+.tree { list-style: none; margin: 0; padding-left: 14px; }
+.files > .tree { padding-left: 0; }
+.tree { line-height: 1.75; }
+.tree .dir-line { display: inline-flex; align-items: center; gap: 6px; }
+.tree .file-open { display: flex; gap: 6px; align-items: center; white-space: nowrap; padding: 0 4px; margin-left: -4px; text-align: left; border-radius: 3px; }
+.tree .file-open:hover .file-name { text-decoration: underline; }
+.tree-icon { flex: none; fill: var(--sw-muted); stroke: none; }
+.tree-icon.file { fill: none; stroke: var(--sw-muted); stroke-width: 1.2; }
+.change { font-family: var(--vscode-editor-font-family); font-size: max(12px, .85em); font-weight: 700; width: 1.2em; text-align: center; }
+.change.added, .file-name.added, .added { color: var(--sw-added); }
+.change.deleted, .file-name.deleted, .deleted { color: var(--sw-deleted); }
+.change.modified, .file-name.modified { color: var(--vscode-gitDecoration-modifiedResourceForeground, var(--vscode-textLink-foreground)); }
+.file-name.deleted { text-decoration: line-through; }
+.stat { color: var(--sw-muted); }
+
+.boundary-note { margin: 4px 0 8px; }
+.load-more { margin-top: 8px; }
+.graph-area { margin-bottom: 12px; }
+
+/* ---- walls ---- */
+.wall-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 4px 0; }
+.wall-layout { display: inline-flex; flex-wrap: wrap; gap: 6px 16px; }
+.wall-layout .tool { display: inline-flex; align-items: center; gap: 6px; }
+.wall-layout .tool > label { font-weight: 600; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px; margin-top: 4px; }
+.card { border: 1px solid var(--sw-border); border-radius: var(--sw-round); padding: 0; min-width: 0; overflow: visible; background: var(--vscode-sideBar-background, transparent); }
+/* The card does not clip (popovers overflow it); its graph clips itself. */
+.card .card-graph { overflow: hidden; border-radius: 0 0 var(--sw-round) var(--sw-round); }
+.card-head { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-radius: var(--sw-round) var(--sw-round) 0 0; border-bottom: 1px solid var(--sw-border); background: var(--vscode-editorGroupHeader-tabsBackground, rgba(128, 128, 128, .06)); }
+.card h3 { font-size: 1em; margin: 0; overflow-wrap: anywhere; flex: 1; }
+.card .card-body { padding: 3px 8px 4px; }
+.card .status-line { margin: 2px 0; }
+.card .chips { display: flex; flex-wrap: wrap; gap: 3px; margin: 1px 0 3px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--sw-border); font-size: max(12px, .9em); line-height: 1.45; }
+.chip.branch { font-weight: 600; }
+.chip.counts { gap: 8px; }
+.chip.ok { color: var(--vscode-foreground); }
+.chip.ok::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--vscode-testing-iconPassed, #3cc35b); }
+.chip.muted { color: var(--sw-muted); }
+.chip.error, .chip.warning, .chip.changed { border-color: currentColor; }
+.card > p { margin: 8px 10px; }
+.card .history { max-height: var(--card-graph, 300px); overflow: auto; border-top: 1px solid var(--sw-border); margin-top: 4px; }
+/* Card height sets how much of each card's mini graph shows before it scrolls. */
+.wall.height-small { --card-graph: 150px; }
+.wall.height-medium { --card-graph: 300px; }
+.wall.height-large { --card-graph: 560px; }
+.card .issue { margin: 4px 0; }
+
+/* ---- full-height repository page ----
+   The name shares the tab row, the toolbar and summary take one line each and the
+   commit table fills the rest, scrolling inside itself under its sticky header. */
+body:has(.app.full) { padding-bottom: 0; }
+.app.full { height: 100vh; display: flex; flex-direction: column; }
+.app.full .pages > .banner { flex: none; }
+.app.full > .pages { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.app.full .tabs { flex: none; }
+.app.full .tabpanel { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 0; }
+.repository.full { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.repository.full > * { flex: none; }
+.repository.full > .graph-area { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-bottom: 8px; }
+.repository.full .graph-area > * { flex: none; }
+/* On a very short panel the page scrolls rather than squeezing the table away. */
+.repository.full .graph-area > .history { flex: 1; min-height: 160px; overflow: auto; }
+.repository.full .load-more { align-self: flex-start; margin-top: 6px; }
+.summary-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 0 0 5px; font-variant-numeric: tabular-nums; }
+.summary-line .fact { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.summary-line .fact-label { color: var(--sw-muted); }
+
+/* Working-tree status marks, prompt style; colours follow VS Code's Git decorations. */
+.status-marks { display: inline-flex; gap: 6px; font-size: 1.1em; font-weight: 700; line-height: 1; }
+.status-marks .staged { color: var(--sw-added); }
+.status-marks .modified { color: var(--vscode-gitDecoration-modifiedResourceForeground, #e2c08d); }
+.status-marks .untracked { color: var(--sw-muted); }
+.status-marks .conflicts { color: var(--vscode-gitDecoration-conflictingResourceForeground, #e4676b); }
+.status-marks .clean { color: var(--sw-muted); font-weight: normal; opacity: .8; }
+
+/* Pull request numbers: a link inside a subject, and the Last PR cell. */
+.pr-link { color: var(--vscode-textLink-foreground); cursor: pointer; }
+.pr-link:hover { text-decoration: underline; }
+td[data-column="pr"] .link.pr { padding: 0; }
+.meta-line .pull-request { padding: 0; font: inherit; }
+
+/* Open pull request from GitHub (opt-in): number, CI mark, draft. */
+.open-pr { display: inline-flex; align-items: center; gap: 6px; }
+td[data-column="openPr"] .link.pr { padding: 0; }
+.checks { font-weight: 700; }
+.checks.ok { color: var(--vscode-testing-iconPassed, #3cc35b); }
+.checks.error { color: var(--vscode-testing-iconFailed, #ef5a5a); }
+.checks.pending { color: var(--vscode-editorWarning-foreground, #e2c08d); }
+.checks.muted { color: var(--sw-muted); }
+/* CI column (GitHub Actions): the newest run, and a popover of the newest few that can be clicked. */
+.ci { display: inline-flex; align-items: center; gap: 4px; }
+td[data-column="ci"] .link.ci-run { padding: 0; }
+.popover-run { flex-wrap: nowrap; }
+.popover-run-name { padding: 0; text-align: left; }
+/* A popover with buttons keeps open while the pointer crosses the gap to it or focus is inside it. */
+.has-popover.interactive:focus-within > .popover { display: block; }
+.has-popover.interactive > .popover::before, .has-popover.interactive > .popover::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 8px; }
+.has-popover.interactive > .popover::before { top: -8px; }
+.has-popover.interactive > .popover::after { bottom: -8px; }
+.github-line { margin: 0; }
+.overview-page > .github-line { margin: 4px 0 0; }
+
+/* Repository groups: "Group by" bar and collapsible sections (Overview rows, wall grids).
+   Each section has a colour (--lane): groups take the lane palette in turn, Needs
+   attention the warning colour, the rest a neutral grey. */
+.page-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 4px 0 0; }
+.group-by { display: inline-flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.group-by > label { font-weight: 600; }
+.page-search { display: inline-flex; align-items: center; gap: 6px; }
+.page-search-input { width: 16em; }
+/* A matching card: an outline and a bar on its left edge; drawn over the card, so nothing moves. */
+.overview tbody tr.search-hit.search-current > * { background: var(--sw-match-strong); }
+.card.search-hit { outline: 2px solid var(--sw-match); outline-offset: -2px; }
+.card.search-current { outline-style: dashed; }
+.tone-other { --lane: var(--sw-muted); }
+.section-toggle { font-weight: 700; padding: 1px 4px; color: var(--vscode-foreground); }
+.section-note { font-weight: normal; margin-left: 8px; }
+.issue.reasons { color: var(--vscode-editorWarning-foreground, var(--vscode-foreground)); font-weight: normal; font-size: max(12px, .9em); }
+/* Overview: each section is a soft rounded block tinted in its colour; the heading is a
+   little stronger. An empty row group spaces the blocks. The tint sits under hover, search
+   and worktree rules (`:where` keeps it weak). */
+.overview.grouped { border-collapse: separate; border-spacing: 0; }
+:where(.overview.grouped tbody.section) tr > * { background: color-mix(in srgb, var(--lane) 6%, transparent); }
+.overview.grouped tbody.section tr > :first-child { border-left: 1px solid color-mix(in srgb, var(--lane) 28%, transparent); }
+.overview.grouped tbody.section tr > :last-child { border-right: 1px solid color-mix(in srgb, var(--lane) 28%, transparent); }
+.overview.grouped tbody.section-gap td { height: 10px; border: none; padding: 0; }
+.overview.grouped tbody.section tr.section-row th { height: 26px; padding: 0 8px; text-align: left; border-top: 1px solid color-mix(in srgb, var(--lane) 28%, transparent);
+  border-bottom: 1px solid var(--sw-border); border-radius: var(--sw-round) var(--sw-round) 0 0; background: color-mix(in srgb, var(--lane) 14%, transparent); }
+.overview.grouped tbody.section tr.block-end > * { border-bottom: 1px solid color-mix(in srgb, var(--lane) 28%, transparent); }
+.overview.grouped tbody.section tr.block-end > :first-child { border-bottom-left-radius: var(--sw-round); }
+.overview.grouped tbody.section tr.block-end > :last-child { border-bottom-right-radius: var(--sw-round); }
+.overview.grouped tbody.section .section-toggle { color: var(--lane); }
+.overview.grouped tbody.section.tone-other .section-toggle { color: var(--vscode-foreground); }
+/* Walls: a fieldset-like frame per section, its heading on the top edge. */
+.wall-group { position: relative; margin-top: 16px; padding: 12px 6px 6px; border: 1px solid color-mix(in srgb, var(--lane) 35%, transparent); border-radius: calc(var(--sw-round) + 4px); background: color-mix(in srgb, var(--lane) 5%, transparent); }
+.wall-group:first-of-type { margin-top: 12px; }
+.wall-section { position: absolute; top: -0.85em; left: 10px; margin: 0; padding: 0 4px; font-size: 1em; background: var(--vscode-editor-background); display: flex; align-items: center; gap: 8px; }
+.wall-section .section-toggle { color: var(--lane); }
+.wall-group.tone-other .wall-section .section-toggle { color: var(--vscode-foreground); }
+.wall-group > .wall { margin-top: 2px; }
+.card-head h3 { min-width: 0; }
+/* The card title is the card's name: larger and bright, a link only on hover. */
+.card-title { font: inherit; font-size: 1.12em; font-weight: 700; letter-spacing: .01em; padding: 0; text-align: left;
+  color: var(--vscode-editor-foreground, var(--vscode-foreground)); overflow-wrap: anywhere; }
+.card-title:hover, .card-title:focus-visible { color: var(--vscode-textLink-activeForeground, var(--vscode-textLink-foreground));
+  text-decoration: underline; text-underline-offset: 3px; background: none; }
+.card-head { padding: 5px 8px; }
+/* A fixed minimum (fits `11mo`), so the row lays out the same before the age is known. */
+.head-age { min-width: 4ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Wall cards scroll on purpose only: over the lane column (left) or with Alt. The
+   graph never scrolls by itself (so the page wheel is not caught); a thin scrollbar
+   on the left shows where and how far. */
+.card-graph { position: relative; }
+.card .card-graph > .history { overflow: hidden; }
+.card-scrollbar { position: absolute; left: 0; top: 1px; bottom: 0; width: 4px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.card-thumb { display: block; width: 100%; border-radius: 2px; background: var(--vscode-scrollbarSlider-activeBackground, rgba(128, 128, 128, .6)); }
+.card-graph.scrollable:hover .card-scrollbar { opacity: .5; }
+.card-graph.scrollable.armed .card-scrollbar { opacity: 1; }
+
+/* Instant popovers (CSS only): details. */
+.has-popover { position: relative; cursor: default; }
+.has-popover:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.popover { display: none; position: fixed; z-index: 40; top: var(--pop-y, 0); left: var(--pop-x, 0); min-width: 18em; max-width: min(40em, calc(100vw - 16px));
+  padding: 10px 14px; border: 1px solid var(--vscode-editorHoverWidget-border, var(--sw-border)); border-radius: var(--sw-round);
+  background: var(--vscode-editorHoverWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorHoverWidget-foreground, var(--vscode-foreground));
+  font-weight: normal; font-size: 1em; white-space: normal; text-align: left; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.popover-title { display: block; font-weight: 600; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--sw-border); }
+.popover-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.popover-label { min-width: 4.8em; color: var(--sw-muted); font-size: .92em; text-transform: uppercase; letter-spacing: .04em; }
+.popover-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 14%, transparent); line-height: 1.4; }
+.popover-chip .glyph { font-weight: 700; }
+.popover-chip.ok { color: var(--vscode-testing-iconPassed, #3cc35b); }
+.popover-chip.error { color: var(--vscode-testing-iconFailed, #ef5a5a); }
+.popover-chip.pending { color: var(--vscode-editorWarning-foreground, #e2c08d); }
+.popover-chip.muted { color: var(--sw-muted); border-color: var(--sw-border); background: none; }
+.has-popover:hover > .popover, .has-popover:focus > .popover { display: block; }
+.popover-line { display: block; line-height: 1.5; }
+
+/* Reordering: drag a row, card or group heading; a line marks where it lands. */
+.sortable.dragging { opacity: .45; }
+/* A page tab dropped here takes this place: a line on the side it lands. */
+.tab.sortable.drop-target { box-shadow: inset 2px 0 0 var(--vscode-focusBorder); }
+.tab.sortable.drop-target.drop-after { box-shadow: inset -2px 0 0 var(--vscode-focusBorder); }
+tr.sortable.drop-target > * { box-shadow: inset 0 2px 0 var(--vscode-focusBorder); }
+.card.sortable.drop-target, .wall-group.sortable.drop-target { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
+tr.section-row.sortable th, .wall-group.sortable > .wall-section { cursor: grab; }
+
+/* A loading card already takes the height its graph will (rows x row height, up to the
+   card height), so the wall does not jump when histories arrive. */
+.card .graph-placeholder { box-sizing: border-box; margin: 4px 0 0; padding: 6px 10px; border-top: 1px solid var(--sw-border);
+  height: min(var(--card-graph, 300px), calc(var(--rows, 10) * 24px + 1px)); }
+/* A remembered height is exact (it included the top margin). */
+.card .graph-placeholder[style*="height"] { margin: 0; }
+
+/* The tab bar stays at the top while the page scrolls. */
+.tabs { position: sticky; top: 0; z-index: 10; background: var(--vscode-editor-background); }
+
+/* The commit title in a colour used nowhere else (teal, unlike links, lanes and
+   statuses). */
+:root { --sw-title: #4ec9b0; }
+body.vscode-light { --sw-title: #267f99; }
+body.vscode-high-contrast { --sw-title: #6fe3cf; }
+.message-title { font-size: 1.1em; font-weight: 700; color: var(--sw-title); line-height: 1.4; margin: 0 0 8px; overflow-wrap: anywhere; }
+.message-block .message { color: var(--vscode-foreground); }
+.message-block .link { padding: 0; font: inherit; }
+
+/* Details toolbar: a vertical strip on the panel's right edge. */
+.detail-tools { display: flex; flex-direction: column; gap: 2px; padding: 4px; border-left: 1px solid var(--sw-border); }
+.detail-tools .detail-tool[aria-pressed="true"] { background: var(--vscode-toolbar-activeBackground, var(--sw-hover)); color: var(--vscode-foreground); }
+.tree .dir-line { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px; margin-left: -4px; font: inherit; border-radius: 3px; }
+.tree .twisty { width: 1em; color: var(--sw-muted); }
+.tree.flat { padding-left: 0; }
+.file-open.unreviewed .file-name { font-weight: 800; }
+.file-open:not(.unreviewed) .file-name { font-weight: normal; }
+.review-note { margin: 0 0 6px; color: var(--vscode-textLink-foreground); font-size: max(12px, .92em); }
+/* The row's Open changes icon shows on hover (and when the row is selected or focused). */
+.open-changes { flex: none; display: inline-flex; margin-left: 6px; color: var(--sw-muted); opacity: 0; cursor: pointer; }
+button.commit:hover .open-changes, button.commit.selected .open-changes, button.commit:focus-visible .open-changes { opacity: 1; }
+.open-changes:hover { color: var(--vscode-textLink-foreground); }
+
+/* Uncommitted Changes: a row above the first commit (hollow node, as for HEAD) and its
+   panel; the row scrolls with the table under the fixed header. */
+button.working-row { display: grid; grid-template-columns: var(--graph-w) minmax(0, 1fr) 10.5em 10em 6.5em; align-items: center; width: 100%; height: var(--row); padding: 0; border: none; border-radius: 0; border-bottom: 1px dashed var(--sw-border); text-align: left; white-space: nowrap; color: var(--vscode-foreground); background: transparent; font: inherit; }
+button.working-row:hover { background: var(--sw-hover); }
+button.working-row.selected { background: var(--vscode-list-inactiveSelectionBackground, var(--sw-hover)); }
+button.working-row:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+button.working-row .cell { padding: 0 8px; overflow: hidden; text-overflow: ellipsis; }
+button.working-row .graph-cell { display: flex; align-items: center; padding: 0 0 0 calc(8px - 5px); }
+.working-node { width: 9px; height: 9px; border: 1.5px dashed var(--vscode-descriptionForeground); border-radius: 50%; box-sizing: border-box; }
+.working-label { font-weight: 700; }
+.working-counts { color: var(--vscode-descriptionForeground); }
+button.working-row .author, button.working-row .hash { text-align: center; color: var(--vscode-descriptionForeground); }
+.working > .working-panel { height: auto; max-height: calc(var(--row) * 13); min-height: calc(var(--row) * 5); overflow: auto; }
+.working-panel .working-title { margin-bottom: 4px; }
+.working-panel .stage { margin-left: 6px; font-size: max(12px, .9em); }
+.working-panel .stage.staged { color: var(--vscode-gitDecoration-addedResourceForeground, var(--vscode-charts-green)); }
+.change.untracked { color: var(--vscode-gitDecoration-untrackedResourceForeground, var(--vscode-charts-green)); }
+.change.conflicted { color: var(--vscode-gitDecoration-conflictingResourceForeground, var(--vscode-errorForeground)); }
+
+/* Pinned commits: a pin mark on the row and a strip above the table. */
+.marker.pin { display: inline-flex; align-items: center; margin-right: 4px; color: var(--vscode-descriptionForeground); }
+.pinned-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 4px; font-size: max(12px, .92em); }
+.pinned-strip .pinned-chip { padding: 0 6px; border: 1px solid var(--sw-border); border-radius: 10px; background: transparent; color: var(--vscode-foreground); max-width: 28em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pinned-strip .pinned-chip:hover:not(:disabled) { background: var(--sw-hover); }
+
+/* Scrollbars inside the page: VS Code's are drawn over the content, so these are thin
+   and only show while the pointer is over the area they scroll. */
+.repository.full .graph-area > .history, .commit-panel .files, .commit-panel .meta, .working > .working-panel {
+  scrollbar-width: thin; scrollbar-color: transparent transparent;
+}
+.repository.full .graph-area > .history:hover, .commit-panel .files:hover, .commit-panel .meta:hover, .working > .working-panel:hover {
+  scrollbar-color: var(--vscode-scrollbarSlider-background, rgba(121, 121, 121, .4)) transparent;
+}
+/* The tools column keeps clear of a scrollbar drawn over the table's right edge. */
+.detail-tools { padding-right: 10px; }
+
+/* Overview column widths: a drag handle on each header's right edge; a sized column's
+   cells hold their content in a block of that width (ellipsis when it does not fit). */
+.overview thead th { position: sticky; }
+.col-resize { position: absolute; top: 0; right: 0; width: 7px; height: 100%; cursor: col-resize; z-index: 3; touch-action: none; }
+.col-resize::after { content: ''; position: absolute; right: 0; top: 5px; bottom: 5px; width: 1px; background: var(--sw-border); }
+.col-resize:hover::after, .col-resize:focus-visible::after, .col-resize.dragging::after { width: 2px; background: var(--vscode-focusBorder); }
+.col-resize:focus-visible { outline: none; }
+.cell-clip { width: var(--sw-col-w); max-width: var(--sw-col-w); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* In a narrowed Repository column the tag's name gives way, not its border. */
+/* The name comes first: in a narrow column the state beside it is cut before the name is. */
+.cell-clip .path:has(.linked-tag) { display: inline-flex; align-items: center; min-width: 0; max-width: calc(100% - 1em); overflow: hidden; vertical-align: middle; }
+.cell-clip .linked-tag { min-width: 0; }
+.cell-clip .linked-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Can this linked checkout be removed? Green yes; what is in the way stays quiet. */
+.cleanup { margin-left: 8px; font-size: max(12px, .9em); color: var(--sw-muted); opacity: .75; white-space: nowrap; }
+.cleanup-ready { color: var(--sw-added); opacity: 1; }
+/* Branches without a worktree, once asked for, and the merged ones only counted. */
+.overview td.loose-list { white-space: normal; padding: 2px 0 10px; }
+.loose-panel { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; align-items: center; max-width: 60em; padding: 10px 8px;
+  border-radius: var(--sw-round); background: color-mix(in srgb, var(--sw-muted) 9%, transparent); }
+.loose-repo { display: contents; }
+.loose-where { color: var(--sw-muted); }
+.loose-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+button.loose-branch { padding: 1px 10px; border: 1px solid color-mix(in srgb, var(--sw-branch-other) 45%, transparent); border-radius: 999px;
+  color: var(--sw-branch-other); background: color-mix(in srgb, var(--sw-branch-other) 9%, transparent); }
+button.loose-branch:hover { background: color-mix(in srgb, var(--sw-branch-other) 20%, transparent); }
+.overview .merged-count { margin-left: 16px; }
+/* The line standing for a section's untouched clones. */
+/* The line under the table and its list share one left edge; their text starts where a top
+ * level repository name does (the cells' 8px). */
+.overview td.fold { padding: 4px 0; border-bottom: none; }
+.overview td.fold > .fold-toggle { margin-left: 0; padding: 1px 8px; }
+.overview tbody.section th .fold-toggle, .overview .fold-toggle { font-weight: normal; color: var(--sw-muted); margin-left: 12px; padding: 1px 10px;
+  border-radius: 999px; background: color-mix(in srgb, var(--sw-muted) 10%, transparent); }
+.overview .fold-toggle:hover { color: var(--vscode-foreground); }
+
+/* Wall cards: status and base counts in the title row, after the name. */
+.card-head .head-stat, .card-sub .head-stat { flex: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.card-head .head-stat.chip, .card-sub .head-stat.chip { border: none; padding: 0; background: none; }
+.chip.pointer { letter-spacing: .02em; }
+/* The ✓ already says it is fine: no extra dot, and the green goes on the mark. */
+.chip.pointer.ok::before { content: none; }
+.chip.pointer.ok { color: var(--vscode-testing-iconPassed, #3cc35b); }
+
+/* Wall card title row: one line (name, branch cut with …, then status, base, pointer,
+   flag and Open on the right); fitCardHeads() moves branch and pointer to .card-sub
+   when even that does not fit. */
+.card-head { flex-wrap: nowrap; overflow: hidden; }
+.card-head h3 { flex: none; }
+.card-head > [data-slot="branch"] { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-head .head-right { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.card-head.stacked h3 { flex: 1 1 auto; min-width: 0; }
+.card-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 3px 8px; border-bottom: 1px solid var(--sw-border); background: var(--vscode-editorGroupHeader-tabsBackground, rgba(128, 128, 128, .06)); }
+.card-sub[hidden] { display: none; }
+.card-sub > [data-slot="age"] { margin-left: auto; }
+.card-sub > [data-slot="branch"] { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Wall cards, quieter (decided 2026-11-18): only the checked-out commit and the current
+   branch are bold; ref labels are thin outlines, not filled; the title rows have no band
+   of colour, just a divider; group frames are thin and faint. */
+.card .card-title { font-weight: 600; }
+.card .ref .ref-icon { background: none; color: var(--lane); padding: 0 1px 0 5px; }
+.card .ref .ref-name { font-weight: normal; }
+.card .ref.current { box-shadow: none; }
+.card .ref.current .ref-name { font-weight: 700; }
+.card .marker.head { font-weight: 600; }
+.card .card-head, .card .card-sub { background: none; }
+
+/* Wall cards one pixel smaller than the page (14px → 13px by default; follows
+   superwatch.fontSize). Rows are measured the same way (CARD_FONT_DELTA in graph.ts). */
+.card { font-size: calc(var(--sw-font-size, 14px) - 1px); }
+
+/* One divider between the title rows and the graph: an empty body takes no room, and
+   the graph has no edge of its own (a body with a notice draws the divider under it). */
+.card .card-body:empty { display: none; }
+.card .history { margin-top: 0; border-top: none; }
+.card .card-body:not(:empty) { border-bottom: 1px solid var(--sw-border); }
+
+/* Keyboard shortcut help (shortcuts.ts, keys.ts). */
+.help-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.35); }
+.help-dialog { width: calc(100% - 32px); max-width: 760px; max-height: 84vh; overflow: auto; border: 1px solid var(--sw-border); border-radius: calc(var(--sw-round) + 4px);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background, #1e1e1e)); color: inherit; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45); }
+.help-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 10px; background: inherit;
+  border-bottom: 1px solid var(--sw-border); }
+.help-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.1em; }
+.help-close { border-radius: 999px; font-size: 18px; }
+/* Groups flow into two columns where there is room; a group is never split. */
+.help-list { columns: 2 320px; column-gap: 32px; padding: 6px 20px 16px; }
+.help-group { break-inside: avoid; }
+.help-group h3 { margin: 12px 0 4px; font-size: 1em; font-weight: 600; color: var(--sw-muted); }
+.help-icon { display: inline-flex; align-self: center; justify-content: center; color: var(--sw-muted); }
+.help-row { display: grid; grid-template-columns: 18px 6.5em 1fr; gap: 10px; align-items: baseline; padding: 4px 0; }
+.help-keys { display: flex; flex-wrap: wrap; gap: 4px; }
+.help-keys kbd { min-width: 1.7em; padding: 1px 6px; text-align: center; border: 1px solid var(--sw-border); border-bottom-width: 2px; border-radius: 6px;
+  background: color-mix(in srgb, var(--sw-muted) 12%, transparent); font-family: var(--vscode-editor-font-family, monospace); }
+
+/* The commit chosen with Select for Compare: an accent bar and a mark on its row. */
+.commit.compare-base { box-shadow: inset 3px 0 0 var(--vscode-focusBorder); }
+.marker.compare-mark { margin-right: 4px; color: var(--vscode-focusBorder); }
+/* The checkout commit just opened from the Overview: its row and branch label glow, then
+   fade (LANDED_MS in main.ts). Not pink, which means a search match. */
+@keyframes landed-row {
+  0%, 45% { background-color: color-mix(in srgb, var(--vscode-focusBorder) 45%, transparent); box-shadow: inset 4px 0 0 var(--vscode-focusBorder); }
+}
+@keyframes landed-ref {
+  0%, 45% { box-shadow: 0 0 0 2px var(--lane), 0 0 10px 2px var(--lane); }
+}
+button.commit.landed { animation: landed-row 2500ms ease-out var(--landed-delay, 0ms); }
+button.commit.landed .ref.branch { animation: landed-ref 2500ms ease-out var(--landed-delay, 0ms); }
+@media (prefers-reduced-motion: reduce) {
+  button.commit.landed, button.commit.landed .ref.branch { animation-timing-function: step-end; }
+}
+
+/* ---- controls ---- */
+/* The row of pages: room around the pills, no dividers between them. */
+.tabs { padding: 4px 0; }
+.tablist { gap: 3px; }
+/* Each kind of control looks its own: a switch turns something on and off, an outlined button
+ * with a list mark opens a list to pick from, a filled field with a chevron is one choice out of
+ * several, and links are what leaves the page. */
+button.opens-list { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid var(--sw-border);
+  border-radius: var(--sw-round-control); transition: background-color 120ms; }
+button.opens-list::before { content: ''; width: 9px; height: 7px; opacity: .7;
+  background: linear-gradient(currentColor 0 0) top / 100% 1px, linear-gradient(currentColor 0 0) center / 100% 1px, linear-gradient(currentColor 0 0) bottom / 100% 1px;
+  background-repeat: no-repeat; }
+button.switch { display: inline-flex; align-items: center; gap: 8px; padding: 2px 4px; }
+button.switch:hover:not(:disabled) { background: none; }
+button.switch::before { content: ''; width: 28px; height: 16px; border-radius: 999px; transition: background-color 120ms;
+  background: radial-gradient(circle at 8px 8px, #fff 5px, transparent 5.5px) color-mix(in srgb, var(--sw-muted) 45%, transparent); }
+button.switch[aria-checked="true"]::before { background: radial-gradient(circle at 20px 8px, #fff 5px, transparent 5.5px) var(--vscode-focusBorder); }
+/* Fields: a soft fill; the edge shows on hover and focus. */
+select.dropdown, input[type="number"], input[type="search"] { border-color: transparent; background-color: color-mix(in srgb, var(--sw-muted) 13%, transparent);
+  padding-top: 3px; padding-bottom: 3px; }
+select.dropdown:hover, input[type="number"]:hover, input[type="search"]:hover { border-color: var(--sw-border); }
+input[type="search"] { padding-left: 12px; border-radius: 999px; }
+/* The mode switch: a track with the chosen side raised inside it. */
+.segmented { gap: 2px; padding: 2px; border: none; border-radius: 999px; background: color-mix(in srgb, var(--sw-muted) 13%, transparent); }
+.segmented label { padding: 1px 12px; border-radius: 999px; transition: background-color 120ms; }
+/* A card's Open is a button when pointed at. */
+.card-head button.open { padding: 1px 10px; border-radius: 999px; }
+.card-head button.open:hover { text-decoration: none; background: color-mix(in srgb, var(--vscode-focusBorder) 20%, transparent); }
+@media (prefers-reduced-motion: reduce) { .tab-item, .segmented label, button.opens-list, button.switch::before { transition: none; } }
+body.vscode-high-contrast .tab-item.selected, body.vscode-high-contrast .segmented, body.vscode-high-contrast select.dropdown,
+body.vscode-high-contrast input { border: 1px solid var(--sw-border); }
+/* One height for every control of a toolbar row, so their edges line up. */
+.page-bar select.dropdown, .group-by select.dropdown, .page-bar input[type="search"], .page-bar input[type="number"], .group-by input[type="number"],
+.page-bar button.opens-list, .group-by button.opens-list, .page-bar button.switch, .page-bar .segmented, .wall-page .segmented, .wall-page select.dropdown, .wall-page input[type="number"], .wall-page input[type="search"] { box-sizing: border-box; height: var(--sw-control-h); }
+.segmented label { display: flex; align-items: center; }
+
+/* ---- loading ---- */
+@keyframes sw-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.skeleton, .overview.partial td[data-column]:not([data-column="branch"])::after {
+  display: inline-block; height: 10px; border-radius: 999px; vertical-align: middle;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sw-muted) 14%, transparent) 30%, color-mix(in srgb, var(--sw-muted) 34%, transparent) 50%,
+    color-mix(in srgb, var(--sw-muted) 14%, transparent) 70%);
+  background-size: 200% 100%; animation: sw-shimmer 1.4s linear infinite; }
+.skeleton-row { display: flex; align-items: center; gap: 24px; height: 28px; }
+.skeleton.name { width: 14em; } .skeleton.branch { width: 7em; } .skeleton.rest { width: 20em; }
+/* An outline: what is not read yet is a bar, not a word. */
+.overview.partial td[data-column]:not([data-column="branch"]) > * { display: none; }
+.overview.partial td[data-column]:not([data-column="branch"]) { font-size: 0; }
+.overview.partial td[data-column]:not([data-column="branch"])::after { content: ''; width: 36px; }
+.overview.partial .cleanup { display: none; }
+@media (prefers-reduced-motion: reduce) { .skeleton, .overview.partial td::after { animation: none !important; } }
+/* The top row too: page pills and its two icon buttons are as tall as every other control. */
+.tabs .tab-item, .tabs .shortcuts-button, .tabs .go-to-page, .tabs .new-page { box-sizing: border-box; height: var(--sw-control-h); }
+.tabs .shortcuts-button, .tabs .shortcuts-button, .tabs .go-to-page, .tabs .new-page { width: var(--sw-control-h); border-radius: 999px; }
+.tabs .tab { height: 100%; display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
+/* A repository page's toolbar is the same set of controls as the Overview's and the walls'. */
+.toolbar { padding: 4px 0; }
+.toolbar .tool > label { font-weight: 600; }
+.toolbar select.dropdown, .toolbar button.multi-trigger, .toolbar .segmented, .toolbar input[type="number"], .toolbar input[type="search"],
+.toolbar .tool-icons .icon-button { box-sizing: border-box; height: var(--sw-control-h); }
+.toolbar select.dropdown { padding: 0 6px; }
+.toolbar .tool-icons .icon-button { width: var(--sw-control-h); border-radius: 999px; }
+/* A checklist, not one choice: outlined with the list mark, as other buttons that open a list. */
+.toolbar button.multi-trigger { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--sw-border); background: none; }
+.toolbar button.multi-trigger::before { content: ''; flex: none; width: 9px; height: 7px; opacity: .7;
+  background: linear-gradient(currentColor 0 0) top / 100% 1px, linear-gradient(currentColor 0 0) center / 100% 1px, linear-gradient(currentColor 0 0) bottom / 100% 1px;
+  background-repeat: no-repeat; }
+.skeleton.field { width: 36px; border: none; padding: 0; }
+/* Compact: text and padding sit inside the 24px of a control. */
+.page-bar button.opens-list, .group-by button.opens-list, button.switch, select.dropdown, .page-bar input, .wall-page input { padding-top: 0; padding-bottom: 0; line-height: 1; }
+.segmented label { padding: 0 10px; }
+/* One line's height for the icon, the keycaps and the first line of words, so a description
+ * that wraps leaves the three level with each other. */
+.help-row { align-items: start; }
+.help-row > * { line-height: 22px; }
+.help-icon { align-self: start; align-items: center; height: 22px; }
+.help-keys { align-items: center; min-height: 22px; }
+.help-keys kbd { box-sizing: border-box; height: 22px; padding-top: 0; padding-bottom: 0; line-height: 19px; }

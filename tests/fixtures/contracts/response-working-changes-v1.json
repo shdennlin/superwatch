@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "requestId": "req-7",
+  "generation": 1,
+  "ok": true,
+  "op": "workingChanges",
+  "data": {
+    "version": 1,
+    "generation": 1,
+    "repoId": "core",
+    "checkoutId": "core-main",
+    "head": "89abcdef0123456789abcdef0123456789abcdef",
+    "workdir": ".worktrees/feature",
+    "files": [
+      {
+        "path": "src/<b>main</b>.rs",
+        "change": "modified",
+        "entry": "file",
+        "staged": true,
+        "unstaged": true
+      },
+      {
+        "path": "gone.txt",
+        "change": "deleted",
+        "entry": "file",
+        "staged": false,
+        "unstaged": true
+      },
+      {
+        "path": "notes/",
+        "change": "untracked",
+        "entry": "file",
+        "staged": false,
+        "unstaged": true
+      },
+      {
+        "path": "x.txt",
+        "change": "conflicted",
+        "entry": "file",
+        "staged": false,
+        "unstaged": true
+      },
+      {
+        "path": "child",
+        "change": "modified",
+        "entry": "submodule",
+        "staged": false,
+        "unstaged": true
+      },
+      {
+        "path": "a:b\\c.txt",
+        "change": "untracked",
+        "entry": "file",
+        "staged": false,
+        "unstaged": true
+      }
+    ],
+    "truncated": false
+  }
+}

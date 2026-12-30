@@ -1,0 +1,20 @@
+[package]
+name = "superwatch-addon"
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+# Must match the library filenames in scripts/native-targets.mjs.
+name = "superwatch_addon"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Node-API 4 is the floor; VS Code 1.90 (Electron 29, Node 20.9) provides Node-API 9.
+napi = { version = "=3.16.2", default-features = false, features = ["napi4", "dyn-symbols"] }
+napi-derive = "=3.7.1"
+superwatch-core = { path = "../core" }
+
+[build-dependencies]
+napi-build = "=2.6.0"

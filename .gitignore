@@ -1,0 +1,14 @@
+node_modules/
+out/
+*.vsix
+.worktrees/
+native/target/
+media/
+native-bin/
+artifacts/
+.test-workspaces/
+.test-out/
+.vscode-test/
+
+# superpowers visual companion
+.superpowers/

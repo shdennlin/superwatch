@@ -1,0 +1,529 @@
+{
+  "name": "superwatch",
+  "displayName": "superwatch \u2014 Git Graph for submodules",
+  "icon": "assets/icon.png",
+  "description": "Git graph dashboard for superproject and submodule monitoring",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "extensionKind": [
+    "workspace"
+  ],
+  "publisher": "shdennlin",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "activationEvents": [
+    "onWebviewPanel:superwatch.dashboard"
+  ],
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git graph",
+    "submodule",
+    "superproject"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test:unit": "bun test tests/*.test.ts",
+    "test:addon": "node --test tests/native-addon.test.cjs",
+    "build:webview": "node scripts/build-webview.mjs",
+    "build:native": "node scripts/build-native.mjs",
+    "test:extension": "node scripts/test-extension.mjs",
+    "package:private": "node scripts/package.mjs",
+    "check:webview": "tsc -p tsconfig.webview.json",
+    "test:ui": "node scripts/build-webview.mjs --harness && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^20.11.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/test-electron": "2.5.2",
+    "@vscode/vsce": "3.9.2",
+    "esbuild": "0.25.12",
+    "tsx": "4.23.15",
+    "typescript": "^5.4.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "superwatch.open",
+        "title": "Open Dashboard",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.refresh",
+        "title": "Refresh",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.selectRoot",
+        "title": "Select Superproject Root",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.selectRevision",
+        "title": "Select Superproject Revision",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.configureRepository",
+        "title": "Configure Repository Base",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.previousPage",
+        "title": "Previous Page",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.nextPage",
+        "title": "Next Page",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "title": "Go to Page…",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.openRepository",
+        "title": "Open Repository Graph…",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.exportPages",
+        "title": "Export Pages",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.importPages",
+        "title": "Import Pages",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.resetViews",
+        "title": "Reset Views",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.commit.copyHash",
+        "title": "Copy Commit Hash",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.commit.copySubject",
+        "title": "Copy Commit Subject",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.commit.copyBranchName",
+        "title": "Copy Branch Name",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.commit.compare",
+        "title": "Compare Commit With…",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.commit.selectForCompare",
+        "title": "Select for Compare",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.commit.compareWithSelected",
+        "title": "Compare with Selected",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.commit.diffWithWorkingTree",
+        "title": "Diff with Working Tree",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.commit.pin",
+        "title": "Pin / Unpin Commit",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.working.openAllChanges",
+        "title": "Open All Uncommitted Changes",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.commit.deleteBranch",
+        "title": "Delete Branch",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.checkout.compareWithBase",
+        "title": "Compare with Base",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.checkout.compareWithBranch",
+        "title": "Compare with Another Branch…",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.worktree.delete",
+        "title": "Delete Worktree",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.worktree.deleteWithBranch",
+        "title": "Delete Worktree and Branch",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.tab.close",
+        "title": "Close",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.tab.closeOthers",
+        "title": "Close Others",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.tab.closeAll",
+        "title": "Close All",
+        "category": "Superwatch"
+      },
+      {
+        "command": "superwatch.openSourceControl",
+        "title": "Open Source Control View",
+        "category": "Superwatch"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "superwatch.openRepository",
+        "key": "alt+r",
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.previousPage",
+        "key": "alt+shift+[",
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.nextPage",
+        "key": "alt+shift+]",
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "key": "alt+1",
+        "args": 1,
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "key": "alt+2",
+        "args": 2,
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "key": "alt+3",
+        "args": 3,
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "key": "alt+4",
+        "args": 4,
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "key": "alt+5",
+        "args": 5,
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "key": "alt+6",
+        "args": 6,
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "key": "alt+7",
+        "args": 7,
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "key": "alt+8",
+        "args": 8,
+        "when": "superwatch.active"
+      },
+      {
+        "command": "superwatch.goToPage",
+        "key": "alt+9",
+        "args": 9,
+        "when": "superwatch.active"
+      }
+    ],
+    "configuration": {
+      "title": "Superwatch",
+      "properties": {
+        "superwatch.integrationBranches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "develop"
+          ],
+          "maxItems": 50,
+          "markdownDescription": "Branch names shown in **blue** (integration branches). Exact names, for example `develop`."
+        },
+        "superwatch.mainBranches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "main"
+          ],
+          "maxItems": 50,
+          "markdownDescription": "Branch names shown in **purple** (main branches). Exact names, for example `main` or `master`. Any other branch, and a detached HEAD, is shown in orange."
+        },
+        "superwatch.ticketPattern": {
+          "type": "string",
+          "default": "[a-z]+-\\d+",
+          "maxLength": 200,
+          "markdownDescription": "Ticket numbers for the Overview's **Group by: Feature**: a regular expression, matched as a whole word and without regard to case in branch names and worktree folder names. Checkouts with the same number are one feature. Set it to your own prefix, for example `acme-\\d+`, so names such as `adr-101` are not taken for tickets. Leave empty to group by shared branch names only."
+        },
+        "superwatch.repoGroups": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "markdownDescription": "Named groups of repositories for the Overview and walls (**Group by: Groups**) and for custom pages (`@name`). Each member is a root-relative path (`.` for the root), `path#worktree`, a basename that names one repository, or `@another-group`. Example: `{ \"service\": [\"api-contract\", \"core-api\", \"billing\"] }`. Groups made in Superwatch override a group of the same name here; put this in the workspace's `.vscode/settings.json` to share groups with a team."
+        },
+        "superwatch.openLinksIn": {
+          "type": "string",
+          "enum": [
+            "browser",
+            "vscode"
+          ],
+          "enumDescriptions": [
+            "Open pull requests and CI runs in the web browser.",
+            "Open a pull request in VS Code's GitHub Pull Requests extension when it is installed and the repository is on github.com; otherwise in the browser. CI runs always open in the browser: the GitHub Actions extension has no way to open a given run."
+          ],
+          "default": "browser",
+          "markdownDescription": "Where pull request links open. Needs the **GitHub Pull Requests** extension for `vscode`; without it Superwatch falls back to the browser."
+        },
+        "superwatch.fontSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": 14,
+          "minimum": 10,
+          "maximum": 24,
+          "markdownDescription": "Text size of the Superwatch page in pixels (default `14`). Set to `null` to follow VS Code's own UI font size instead. Secondary text is never smaller than 12px."
+        },
+        "superwatch.trace": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Write a timing trace to the **Superwatch Trace** output channel: page loads, every native request with its time and outcome, panel focus changes and page actions. For finding where time goes; off by default, and nothing leaves this machine."
+        },
+        "superwatch.github.pullRequests": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Show, in the Overview, the open pull request, its CI status and the newest GitHub Actions runs of each checkout's branch on github.com. **Off by default.** When on, Superwatch uses your VS Code GitHub sign-in to send read-only requests to `api.github.com` (repository owners, names and branch names): one query for pull requests, and one request per repository and branch for its newest GitHub Actions runs, when the panel is focused, at most once a minute unless you refresh. Nothing else uses the network, and nothing is written."
+        }
+      }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "superwatch.commit.copyHash",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.commit.copySubject",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.commit.copyBranchName",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.commit.compare",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.commit.selectForCompare",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.commit.compareWithSelected",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.commit.diffWithWorkingTree",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.commit.pin",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.working.openAllChanges",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.commit.deleteBranch",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.checkout.compareWithBase",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.checkout.compareWithBranch",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.worktree.delete",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.worktree.deleteWithBranch",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.tab.close",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.tab.closeOthers",
+          "when": "false"
+        },
+        {
+          "command": "superwatch.tab.closeAll",
+          "when": "false"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "superwatch.tab.close",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'tab' && swClosable",
+          "group": "1_close@1"
+        },
+        {
+          "command": "superwatch.tab.closeOthers",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'tab' && swOthers",
+          "group": "1_close@2"
+        },
+        {
+          "command": "superwatch.tab.closeAll",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'tab' && swAny",
+          "group": "1_close@3"
+        },
+        {
+          "command": "superwatch.commit.copyHash",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit'",
+          "group": "1_copy@1"
+        },
+        {
+          "command": "superwatch.commit.copySubject",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit'",
+          "group": "1_copy@2"
+        },
+        {
+          "command": "superwatch.commit.copyBranchName",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit'",
+          "group": "1_copy@3"
+        },
+        {
+          "command": "superwatch.commit.compare",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit' && !swBranch",
+          "group": "2_compare@0"
+        },
+        {
+          "command": "superwatch.commit.selectForCompare",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit'",
+          "group": "2_compare@1"
+        },
+        {
+          "command": "superwatch.commit.compareWithSelected",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit' && superwatch.compareBase",
+          "group": "2_compare@2"
+        },
+        {
+          "command": "superwatch.commit.diffWithWorkingTree",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit'",
+          "group": "2_compare@3"
+        },
+        {
+          "command": "superwatch.commit.pin",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit'",
+          "group": "3_pin@1"
+        },
+        {
+          "command": "superwatch.openSourceControl",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit'",
+          "group": "4_scm@1"
+        },
+        {
+          "command": "superwatch.working.openAllChanges",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'working'",
+          "group": "1_open@1"
+        },
+        {
+          "command": "superwatch.openSourceControl",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'working'",
+          "group": "2_scm@1"
+        },
+        {
+          "command": "superwatch.commit.deleteBranch",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'commit'",
+          "group": "5_delete@1"
+        },
+        {
+          "command": "superwatch.checkout.compareWithBase",
+          "when": "webviewId == 'superwatch.dashboard' && (webviewSection == 'checkout' || webviewSection == 'worktree' || (webviewSection == 'commit' && swBranch))",
+          "group": "8_compare@1"
+        },
+        {
+          "command": "superwatch.checkout.compareWithBranch",
+          "when": "webviewId == 'superwatch.dashboard' && (webviewSection == 'checkout' || webviewSection == 'worktree' || (webviewSection == 'commit' && swBranch))",
+          "group": "8_compare@2"
+        },
+        {
+          "command": "superwatch.worktree.delete",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'worktree'",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "superwatch.worktree.deleteWithBranch",
+          "when": "webviewId == 'superwatch.dashboard' && webviewSection == 'worktree'",
+          "group": "9_delete@2"
+        }
+      ]
+    }
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Superwatch shows a trust explanation and starts no native repository reads until the workspace is trusted."
+    },
+    "virtualWorkspaces": false
+  }
+}

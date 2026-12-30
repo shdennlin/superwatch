@@ -1,0 +1,20 @@
+pub const CONTRACT_VERSION: u32 = 1;
+
+pub mod details;
+pub mod discovery;
+pub mod engine;
+pub mod error;
+pub mod history;
+pub mod model;
+pub mod patches;
+pub mod pulls;
+pub mod reachability;
+pub mod read;
+pub mod removal;
+pub mod repository;
+pub mod service;
+pub mod snapshot;
+pub mod status;
+pub mod stop;
+pub mod topology;
+pub mod worktrees;
