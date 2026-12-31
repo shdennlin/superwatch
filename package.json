@@ -3,7 +3,7 @@
   "displayName": "superwatch \u2014 Git Graph for submodules",
   "icon": "assets/icon.png",
   "description": "Git graph dashboard for superproject and submodule monitoring",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "license": "MIT",
   "repository": {
