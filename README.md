@@ -137,14 +137,14 @@ Search for **superwatch** in the Extensions view, or get it from the
 the workspace (for Remote SSH or containers, the remote host, not your own machine):
 
 ```sh
-code --install-extension superwatch-<version>-<target>.vsix
+code --install-extension superwatch-<version>-darwin-arm64.vsix
 ```
 
 Then run **Superwatch: Open Dashboard** in a trusted workspace.
 
-Targets: `darwin-arm64`, `darwin-x64`, `win32-x64`, `linux-x64` (glibc). Tested so far:
-`darwin-arm64` on macOS 26.7 with VS Code 1.146. VS Code ^1.90.0 is declared, but 1.90 itself,
-the other targets and a minimum glibc version are not verified.
+Published for Apple Silicon Macs only (`darwin-arm64`), tested on macOS 26.7 with VS Code 1.146.
+VS Code ^1.90.0 is declared, but 1.90 itself is not verified. For Intel Macs, Windows or Linux there
+is no package yet; you can try building one on that machine (see Develop), which is not tested.
 
 ## Develop
 
