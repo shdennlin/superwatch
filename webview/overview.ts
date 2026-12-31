@@ -302,7 +302,12 @@ export function checkoutCells(repo: Repository, checkout: Checkout | undefined, 
     return [empty('branch'), empty('status'), empty('upstream'), empty('base'), pointerCell(repo, undefined), empty('pr'),
       empty('updated')];
   }
-  return [branchCell(checkout), statusCell(checkout), upstreamCell(checkout, unpushed),
+  const upstream = upstreamCell(checkout, unpushed);
+  if (repo.lastFetch !== undefined) {
+    const age = shortAge(repo.lastFetch, Date.now());
+    upstream.title += `${upstream.title ? ' · ' : ''}Last fetch ${age === 'now' ? 'just now' : `${age} ago`}`;
+  }
+  return [branchCell(checkout), statusCell(checkout), upstream,
     countsCell('base', checkout.base, compare, icon ? branchName(checkout) || 'HEAD' : null), pointerCell(repo, checkout), lastPrCell(checkout, openPullRequest),
     updatedCell(checkout)];
 }

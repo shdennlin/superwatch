@@ -967,7 +967,7 @@ function handleAction(current: Session | undefined, action: BrowserAction): void
       break;
     case 'requestRefresh':
       controller?.refresh();
-      if (controller) current?.github?.update(controller.state.snapshot, controller.state.focused, true);
+      if (controller) current?.github?.update(controller.state.snapshot, current.panel.focused, true);
       break;
     case 'requestGitHubSignIn':
       if (controller) void current?.github?.signIn(controller.state.snapshot);
@@ -1120,7 +1120,7 @@ async function startNative(context: vscode.ExtensionContext, current: Session): 
     render: (state) => {
       panel.render(state);
       for (const listener of listeners) listener(state);
-      github.update(state.snapshot, state.focused);
+      github.update(state.snapshot, panel.focused);
     },
     renderHistory: (entry) => panel.renderHistory(entry),
     renderDetails: (entry) => {
@@ -1170,9 +1170,10 @@ async function openSession(context: vscode.ExtensionContext, restored?: vscode.W
   });
   const panel = DashboardPanel.create(context.extensionUri, {
     windowFocused: assumeWindowFocus ? () => true : undefined,
-    focusChanged: (focused) => {
-      trace.log('focus', focused ? 'gained' : 'lost');
-      holder.session?.controller?.setFocused(focused);
+    focusChanged: (live, focused) => {
+      trace.log('focus', focused ? 'gained' : live ? 'lost, still shown' : 'hidden');
+      holder.session?.controller?.setAttended(focused);
+      holder.session?.controller?.setLive(live);
     },
     messageContext: () => messageContext(holder.session?.controller),
     branchGroups: () => {
@@ -1248,6 +1249,11 @@ export function activate(context: vscode.ExtensionContext): SuperwatchApi {
     context.subscriptions.push(vscode.commands.registerCommand(id, run));
 
   register('superwatch.open', async () => (await openSession(context)) !== undefined);
+  // The Activity Bar view holds nothing: an empty tree shows its welcome text and button.
+  context.subscriptions.push(vscode.window.registerTreeDataProvider<vscode.TreeItem>('superwatch.start', {
+    getTreeItem: (item) => item,
+    getChildren: () => [],
+  }));
   // Bring the panel back after a window reload or restart, on the page it showed.
   context.subscriptions.push(vscode.window.registerWebviewPanelSerializer(DashboardPanel.viewType, {
     deserializeWebviewPanel: async (panel) => { await openSession(context, panel); },
@@ -1522,7 +1528,7 @@ export function activate(context: vscode.ExtensionContext): SuperwatchApi {
     if (event.affectsConfiguration(`superwatch.${GITHUB_SETTING}`)) {
       // Turning it on checks at once; turning it off stops and clears.
       const state = session?.controller?.state;
-      session?.github?.update(state?.snapshot ?? null, state?.focused ?? false, true);
+      session?.github?.update(state?.snapshot ?? null, session.panel.focused, true);
     }
     if (!['integrationBranches', 'mainBranches', 'ticketPattern'].some((name) => event.affectsConfiguration(`superwatch.${name}`))) return;
     const controller = session?.controller;

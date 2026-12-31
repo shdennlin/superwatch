@@ -31,3 +31,16 @@ export function recencyBucket(seconds: number, nowMs: number): { label: string; 
   if (level === -1) return { label: '>14d', level: RECENCY.length };
   return { label: RECENCY[level][0], level };
 }
+
+/** Says how old the oldest fetch is once it is a day or more: upstream counts and remote
+ * branches are no newer than that. `null` when nothing is that old or nothing ever fetched. */
+export function staleFetchNote(repositories: readonly { relativePath: string; lastFetch?: number }[],
+  nowMs: number): string | null {
+  let oldest: { relativePath: string; lastFetch: number } | null = null;
+  for (const { relativePath, lastFetch } of repositories) {
+    if (lastFetch !== undefined && (oldest === null || lastFetch < oldest.lastFetch)) oldest = { relativePath, lastFetch };
+  }
+  if (oldest === null || Math.floor(nowMs / 1000) - oldest.lastFetch < DAY) return null;
+  const where = oldest.relativePath === '.' ? 'superproject' : oldest.relativePath;
+  return `Upstream counts are as of each repository’s last fetch; the oldest was ${shortAge(oldest.lastFetch, nowMs)} ago (${where}).`;
+}

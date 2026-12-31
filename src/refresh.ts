@@ -1,16 +1,18 @@
-/** Focus-gated refresh scheduler (pure: clock and read are injected).
+/** Visibility-gated refresh scheduler (pure: clock and read are injected).
  *
  * The next poll is scheduled `interval` ms after a read settles, not on a wall-clock
  * cadence: avoiding overlapping native jobs and backlogs of missed ticks is the
- * priority. Blur aborts the running read and clears the timer; no I/O happens while
- * unfocused. A read is published only if it belongs to the current generation. */
+ * priority. Hiding the panel aborts the running read and clears the timer; no I/O
+ * happens while it is hidden. A shown panel nobody is at (another editor or app has the
+ * focus) is read at a third of the pace. A read is published only if it belongs to the current generation. */
 export interface Clock {
   set(delay: number, callback: () => void): unknown;
   clear(handle: unknown): void;
 }
 
-export class FocusRefresh<T> {
-  private focused = false;
+export class LiveRefresh<T> {
+  private live = false;
+  private attended = true;
   private disposed = false;
   private running = false;
   private pending = false;
@@ -24,9 +26,9 @@ export class FocusRefresh<T> {
     private readonly error: (reason: unknown) => void,
     private readonly interval = 10_000) {}
 
-  setFocused(value: boolean): void {
-    if (this.disposed || value === this.focused) return;
-    this.focused = value;
+  setLive(value: boolean): void {
+    if (this.disposed || value === this.live) return;
+    this.live = value;
     if (!value) {
       this.generation += 1;
       this.pending = false;
@@ -35,9 +37,16 @@ export class FocusRefresh<T> {
     } else this.refresh();
   }
 
+  /** Whether someone is at the panel: sets the pace, and reads at once on return. */
+  setAttended(value: boolean): void {
+    if (value === this.attended) return;
+    this.attended = value;
+    if (value && !this.running) this.refresh();
+  }
+
   /** Also the invalidation entry point after a root/settings change. */
   refresh(): void {
-    if (this.disposed || !this.focused) return;
+    if (this.disposed || !this.live) return;
     this.stopTimer();
     if (this.running) {
       this.pending = true;
@@ -49,7 +58,7 @@ export class FocusRefresh<T> {
   }
 
   dispose(): void {
-    this.setFocused(false);
+    this.setLive(false);
     this.disposed = true;
     this.stopTimer();
     this.controller?.abort();
@@ -57,7 +66,7 @@ export class FocusRefresh<T> {
 
   /** A result may be published only by the newest, unaborted read while focused. */
   private current(controller: AbortController, generation: number): boolean {
-    return !this.disposed && this.focused && !controller.signal.aborted
+    return !this.disposed && this.live && !controller.signal.aborted
       && generation === this.generation;
   }
 
@@ -80,9 +89,9 @@ export class FocusRefresh<T> {
     } finally {
       this.running = false;
       if (this.controller === controller) this.controller = undefined;
-      if (!(this.disposed || !this.focused)) {
+      if (!(this.disposed || !this.live)) {
         if (this.pending) void this.run();
-        else this.timer = this.clock.set(this.interval, () => {
+        else this.timer = this.clock.set(this.interval * (this.attended ? 1 : 3), () => {
           this.timer = undefined;
           this.refresh();
         });

@@ -126,33 +126,43 @@ export const cases: [string, () => Promise<void>][] = [
     const doc = await vscode.workspace.openTextDocument({ content: 'focus probe' });
     await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Active, preview: false });
     await until(() => !api.focused(), 'the panel to lose focus');
-    assert.equal(api.state()?.focused, false);
+    assert.equal(api.state()?.live, false);
     await vscode.commands.executeCommand('superwatch.open');
     await until(() => api.focused(), 'the panel to regain focus');
     assert.equal(api.panelsCreated(), 1, 'reveal reuses the panel');
   }],
 
-  ['a visible but inactive split group is not focused; 30 s unfocused issue no native query', async () => {
+  ['a shown but inactive split group keeps reading, slowly; a hidden panel issues no native query', async () => {
     const counters = () => api.testing!.counters()!;
     await until(() => api.focused(), 'the panel to be focused');
     const doc = await vscode.workspace.openTextDocument({ content: 'split probe' });
     await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside, preview: false });
     await until(() => !api.focused(), 'the panel to lose focus to the split editor');
     assert.equal(counters().panelVisible, true, 'the panel is still visible in its group');
+    assert.equal(api.state()?.live, true);
+    const shown = counters().snapshotReads;
+    await until(() => counters().snapshotReads > shown, 'a read while only shown', 45_000);
+    await vscode.commands.executeCommand('superwatch.open');
+    await until(() => api.focused(), 'the panel to regain focus');
+    await vscode.commands.executeCommand('workbench.action.closeEditorsInOtherGroups');
+
+    // Now hide it: another editor in the same group.
+    await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Active, preview: false });
+    await until(() => !counters().panelVisible, 'the panel to be hidden');
+    assert.equal(api.state()?.live, false);
     const before = counters();
     const tabs = () => vscode.window.tabGroups.all.map((g) => g.tabs.map((t) => `${t.isActive ? '*' : ''}${t.label}`).join('|')).join(' || ');
     await new Promise((resolve) => setTimeout(resolve, 30_000));
     const idle = counters();
-    // On failure, say whether the panel regained focus and what the editor groups held.
+    // On failure, say whether the panel came back and what the editor groups held.
     const why = `focus log: ${idle.focusLog.slice(before.focusLog.length).join('; ') || 'no change'}; tabs: ${tabs()}`;
-    assert.equal(idle.snapshotReads, before.snapshotReads, `no snapshot read while unfocused (${why})`);
-    assert.equal(idle.historyRequests, before.historyRequests, 'no history request while unfocused');
+    assert.equal(idle.snapshotReads, before.snapshotReads, `no snapshot read while hidden (${why})`);
+    assert.equal(idle.historyRequests, before.historyRequests, 'no history request while hidden');
     await vscode.commands.executeCommand('superwatch.open');
     await until(() => api.focused(), 'the panel to regain focus');
     await until(() => counters().snapshotReads > idle.snapshotReads, 'one refresh on return');
     await new Promise((resolve) => setTimeout(resolve, 2_000));
     assert.equal(counters().snapshotReads, idle.snapshotReads + 1, 'exactly one generation, not missed ticks');
-    await vscode.commands.executeCommand('workbench.action.closeEditorsInOtherGroups');
   }],
 
   ['Go to Page with a number (Alt+1…9) selects that tab; a missing tab changes nothing', async () => {

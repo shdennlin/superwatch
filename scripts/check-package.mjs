@@ -14,7 +14,7 @@ export function checkPackage(file, target) {
     || /^extension\/(license(\.txt)?|third_party_notices\.md)$/i.test(name)
     || /^extension\/out\/[\w/.-]+\.js$/.test(name)
     || name === 'extension/media/main.js' || name === 'extension/media/styles.css'
-    || /^extension\/assets\/(icon\.png|tab-(dark|light)\.svg)$/.test(name)
+    || /^extension\/assets\/(icon\.png|activity\.svg|tab-(dark|light)\.svg)$/.test(name)
     || name === `extension/native-bin/${target}/superwatch.node`;
   for (const name of zip.names) {
     if (name.endsWith('/')) continue;

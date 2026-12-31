@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FocusRefresh, type Clock } from '../src/refresh';
+import { LiveRefresh, type Clock } from '../src/refresh';
 
 class FakeClock implements Clock {
   private now = 0;
@@ -37,7 +37,7 @@ function harness() {
   const reads: Read[] = [];
   const applied: [string, number][] = [];
   const errors: unknown[] = [];
-  const refresh = new FocusRefresh<string>(
+  const refresh = new LiveRefresh<string>(
     clock,
     (signal, generation) => new Promise((resolve, reject) => {
       reads.push({ signal, generation, resolve, reject });
@@ -52,12 +52,12 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 test('blur aborts, refocus never overlaps, the old result is ignored, one new read follows', async () => {
   const h = harness();
-  h.refresh.setFocused(true);
+  h.refresh.setLive(true);
   assert.equal(h.reads.length, 1);
-  h.refresh.setFocused(false);
+  h.refresh.setLive(false);
   assert.equal(h.reads[0].signal.aborted, true);
   assert.equal(h.clock.timers.size, 0);
-  h.refresh.setFocused(true);
+  h.refresh.setLive(true);
   assert.equal(h.reads.length, 1, 'no overlapping read while the first settles');
   h.reads[0].resolve('old');
   await settle();
@@ -75,7 +75,7 @@ test('blur aborts, refocus never overlaps, the old result is ignored, one new re
 
 test('the next poll is ten seconds after settlement, idle time triggers nothing extra', async () => {
   const h = harness();
-  h.refresh.setFocused(true);
+  h.refresh.setLive(true);
   h.clock.advance(30_000); // a slow read: no backlog of overdue ticks
   assert.equal(h.reads.length, 1);
   h.reads[0].resolve('a');
@@ -89,7 +89,7 @@ test('the next poll is ten seconds after settlement, idle time triggers nothing 
 
 test('manual refreshes during a read coalesce into one pending run and drop the old result', async () => {
   const h = harness();
-  h.refresh.setFocused(true);
+  h.refresh.setLive(true);
   h.refresh.refresh();
   h.refresh.refresh();
   h.refresh.refresh();
@@ -107,12 +107,12 @@ test('manual refreshes during a read coalesce into one pending run and drop the 
 
 test('a read that ignores cancellation still cannot publish stale data or errors', async () => {
   const h = harness();
-  h.refresh.setFocused(true);
-  h.refresh.setFocused(false);
+  h.refresh.setLive(true);
+  h.refresh.setLive(false);
   h.reads[0].reject(new Error('late failure'));
   await settle();
   assert.deepEqual(h.errors, []);
-  h.refresh.setFocused(true);
+  h.refresh.setLive(true);
   h.reads[1].reject(new Error('current failure'));
   await settle();
   assert.equal(h.errors.length, 1);
@@ -123,25 +123,42 @@ test('a read that ignores cancellation still cannot publish stale data or errors
 test('unchanged focus events cause no read and unfocused refresh is ignored', () => {
   const h = harness();
   h.refresh.refresh();
-  h.refresh.setFocused(false);
+  h.refresh.setLive(false);
   assert.equal(h.reads.length, 0);
-  h.refresh.setFocused(true);
-  h.refresh.setFocused(true);
+  h.refresh.setLive(true);
+  h.refresh.setLive(true);
   assert.equal(h.reads.length, 1);
   h.refresh.dispose();
 });
 
 test('dispose twice is harmless and stops everything', async () => {
   const h = harness();
-  h.refresh.setFocused(true);
+  h.refresh.setLive(true);
   h.refresh.dispose();
   h.refresh.dispose();
   assert.equal(h.reads[0].signal.aborted, true);
   h.reads[0].resolve('late');
   await settle();
-  h.refresh.setFocused(true);
+  h.refresh.setLive(true);
   h.refresh.refresh();
   assert.equal(h.reads.length, 1);
   assert.deepEqual(h.applied, []);
   assert.equal(h.clock.timers.size, 0);
+});
+
+test('a shown panel nobody is at reads less often, and at once when someone returns', async () => {
+  const h = harness();
+  h.refresh.setAttended(false);
+  h.refresh.setLive(true);
+  assert.equal(h.reads.length, 1, 'visible is enough to read');
+  h.reads[0].resolve('a');
+  await new Promise((done) => setImmediate(done));
+  h.clock.advance(10_000);
+  assert.equal(h.reads.length, 1, 'not at the attended pace');
+  h.clock.advance(20_000);
+  assert.equal(h.reads.length, 2);
+  h.reads[1].resolve('b');
+  await new Promise((done) => setImmediate(done));
+  h.refresh.setAttended(true);
+  assert.equal(h.reads.length, 3, 'returning reads without waiting');
 });

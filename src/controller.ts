@@ -3,7 +3,7 @@
 import { RequestAborted, StaleResponse, type BackendClient, type RequestBody } from './backend/client';
 import type { CommitDetails, FileContent, IssueCode, NativeResponse, Snapshot, WorkingChanges } from './backend/contracts';
 import type { DetailsMessageEntry, WorkingMessageEntry } from './protocol';
-import { FocusRefresh, type Clock } from './refresh';
+import { LiveRefresh, type Clock } from './refresh';
 import type { RepositorySettings } from './settings';
 import { HistoryCoordinator, historyKey, type HistoryEntry, type HistoryKey } from './snapshot';
 import {
@@ -30,7 +30,8 @@ export interface ViewState {
   snapshot: Snapshot | null;
   lastSuccess: string | null;
   lastError: { message: string; at: string } | null;
-  focused: boolean;
+  /** The panel is shown, so reads run. */
+  live: boolean;
 }
 
 export interface ControllerDeps {
@@ -68,7 +69,7 @@ export class Controller {
   private preview: Snapshot | null = null;
   private lastSuccess: string | null = null;
   private lastError: { message: string; at: string } | null = null;
-  private focused = false;
+  private live = false;
   private disposed = false;
   private views: SavedViews = initialViews();
   private openOnlyRepository = false;
@@ -78,7 +79,7 @@ export class Controller {
   /** Native snapshot reads issued (diagnostics and focus-gating tests). */
   snapshotReads = 0;
   private storageError: string | null = null;
-  private readonly scheduler: FocusRefresh<Snapshot | null>;
+  private readonly scheduler: LiveRefresh<Snapshot | null>;
   readonly histories: HistoryCoordinator;
 
   constructor(private readonly deps: ControllerDeps) {
@@ -88,7 +89,7 @@ export class Controller {
       undefined,
       (event, detail) => deps.trace?.(event, detail),
     );
-    this.scheduler = new FocusRefresh(
+    this.scheduler = new LiveRefresh(
       deps.clock,
       (signal, generation) => this.read(signal, generation),
       (result) => this.apply(result),
@@ -103,7 +104,7 @@ export class Controller {
       snapshot: this.snapshot ?? this.preview,
       lastSuccess: this.lastSuccess,
       lastError: this.lastError,
-      focused: this.focused,
+      live: this.live,
     };
   }
 
@@ -322,23 +323,28 @@ export class Controller {
     this.scheduler.refresh();
   }
 
-  setFocused(focused: boolean): void {
-    this.focused = focused;
-    // Blur cancels history work too; displayed results stay, no background I/O.
-    if (!focused) this.histories.cancelAll();
-    this.scheduler.setFocused(focused);
+  setLive(live: boolean): void {
+    this.live = live;
+    // Hiding cancels history work too; displayed results stay, no background I/O.
+    if (!live) this.histories.cancelAll();
+    this.scheduler.setLive(live);
     this.render();
+  }
+
+  /** Whether someone is at the panel: a shown but unattended one reads less often. */
+  setAttended(attended: boolean): void {
+    this.scheduler.setAttended(attended);
   }
 
   /** The histories visible on the current page(s); duplicates share one request. */
   showHistories(keys: HistoryKey[]): void {
-    if (this.focused) this.histories.require(keys);
+    if (this.live) this.histories.require(keys);
     this.visible = keys;
   }
 
   loadMore(key: HistoryKey, page: number): void {
-    if (this.focused) this.histories.loadMore(key, page);
-    else this.deps.trace?.('loadMore dropped', `${historyKey(key)} page=${page} reason=not-focused`);
+    if (this.live) this.histories.loadMore(key, page);
+    else this.deps.trace?.('loadMore dropped', `${historyKey(key)} page=${page} reason=not-live`);
   }
 
   private visible: HistoryKey[] = [];

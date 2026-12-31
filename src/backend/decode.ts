@@ -360,12 +360,14 @@ class Decoder {
     const obj = object(value, path, [
       'id', 'parentId', 'relativePath', 'parentCommit', 'pointer', 'checkouts', 'issues',
       ...(typeof value === 'object' && value !== null && 'looseBranches' in value ? ['looseBranches'] : []),
+      ...(typeof value === 'object' && value !== null && 'lastFetch' in value ? ['lastFetch'] : []),
     ]);
     return {
       ...(obj.looseBranches === undefined ? {} : { looseBranches: array(obj.looseBranches, `${path}.looseBranches`, (v, p) => {
         const branch = object(v, p, ['name', 'tip', 'merged']);
         return { name: string(branch.name, `${p}.name`, 4096), tip: string(branch.tip, `${p}.tip`, 128), merged: boolean(branch.merged, `${p}.merged`) };
       }, 100) }),
+      ...(obj.lastFetch === undefined ? {} : { lastFetch: signed(obj.lastFetch, `${path}.lastFetch`) }),
       id: nonEmpty(obj.id, `${path}.id`),
       parentId: nullable(obj.parentId, `${path}.parentId`, nonEmpty),
       relativePath: relativePath(obj.relativePath, `${path}.relativePath`),

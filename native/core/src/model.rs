@@ -398,6 +398,10 @@ pub struct Repository {
     /// Local branches that no checkout of this repository has checked out.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub loose_branches: Vec<LooseBranch>,
+    /// When a fetch last ran in any worktree of this repository (seconds since the
+    /// epoch); absent when it never has, as after a plain clone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_fetch: Option<i64>,
     pub id: String,
     #[serde(deserialize_with = "required_nullable")]
     pub parent_id: Option<String>,

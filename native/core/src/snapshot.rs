@@ -481,6 +481,7 @@ fn attempt<A: ReadAdapter>(
         }
         repositories.push(Repository {
             loose_branches: std::mem::take(&mut loose[index]),
+            last_fetch: occurrence.common_dir.as_deref().and_then(last_fetch),
             id: repo_id,
             parent_id: occurrence
                 .parent
@@ -565,6 +566,26 @@ fn unchanged<A: ReadAdapter>(
     Ok(same)
 }
 
+/// The newest `FETCH_HEAD`: each worktree has its own, beside the shared one.
+fn last_fetch(common_dir: &Path) -> Option<i64> {
+    let worktrees = std::fs::read_dir(common_dir.join("worktrees"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path());
+    std::iter::once(common_dir.to_path_buf())
+        .chain(worktrees)
+        .filter_map(|dir| {
+            std::fs::metadata(dir.join("FETCH_HEAD"))
+                .ok()?
+                .modified()
+                .ok()
+        })
+        .filter_map(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|age| age.as_secs() as i64)
+        .max()
+}
+
 /// The shape of a snapshot without reading any checkout: enough to draw the rows while the
 /// real one is read. It carries no history targets.
 pub fn outline<A: ReadAdapter>(
@@ -599,6 +620,7 @@ pub fn outline<A: ReadAdapter>(
             .collect();
         repositories.push(Repository {
             loose_branches: Vec::new(),
+            last_fetch: None,
             id: repo_id,
             parent_id: occurrence
                 .parent

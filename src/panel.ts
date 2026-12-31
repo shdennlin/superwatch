@@ -1,9 +1,9 @@
 /** The single Superwatch editor panel and its focus wiring.
  *
- * Scheduler focus = panel is the active editor tab AND the window is focused AND the
- * workspace is trusted. A visible but inactive panel is not focused. The
- * `superwatch.active` context key (for page shortcuts) needs the active panel and
- * trust, but not window focus. */
+ * Live = the panel is shown (in any editor group) AND the workspace is trusted: reads
+ * run. Focused = also the active editor tab of a focused window: reads run at full pace
+ * and GitHub may be asked. The `superwatch.active` context key (for page shortcuts)
+ * needs the active panel and trust, but not window focus. */
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
 import type { ViewState } from './controller';
@@ -19,7 +19,7 @@ import { dashboardHtml } from './webview-html';
 const HISTORY_FRAME_MS = 16;
 
 export interface PanelHooks {
-  focusChanged(focused: boolean): void;
+  focusChanged(live: boolean, focused: boolean): void;
   disposed(): void;
   /** Window focus source; defaults to `vscode.window.state.focused`. */
   windowFocused?(): boolean;
@@ -36,7 +36,7 @@ export interface PanelHooks {
 export class DashboardPanel implements vscode.Disposable {
   static readonly viewType = 'superwatch.dashboard';
   private readonly disposables: vscode.Disposable[] = [];
-  private lastFocus: boolean | undefined;
+  private lastFocus: string | undefined;
   private closed = false;
   /** Dropped webview messages (invalid or stale), for diagnostics and tests. */
   rejectedMessages = 0;
@@ -119,22 +119,28 @@ export class DashboardPanel implements vscode.Disposable {
   }
 
   get focused(): boolean {
+    // A disposed panel throws on `active`; closing still renders once through here.
+    if (this.closed) return false;
     const window = this.hooks.windowFocused?.() ?? vscode.window.state.focused;
     return this.panel.active && window && vscode.workspace.isTrusted;
+  }
+
+  get live(): boolean {
+    return !this.closed && this.panel.visible && vscode.workspace.isTrusted;
   }
 
   updateFocus(): void {
     if (this.closed) return;
     const active = this.panel.active && vscode.workspace.isTrusted;
     void vscode.commands.executeCommand('setContext', 'superwatch.active', active);
-    const focused = this.focused;
-    if (focused !== this.lastFocus) {
-      this.lastFocus = focused;
+    const { live, focused } = this;
+    if (`${live} ${focused}` !== this.lastFocus) {
+      this.lastFocus = `${live} ${focused}`;
       const window = this.hooks.windowFocused?.() ?? vscode.window.state.focused;
-      this.focusLog.push(`${new Date().toISOString().slice(11, 23)} ${focused ? 'focused' : 'unfocused'}`
+      this.focusLog.push(`${new Date().toISOString().slice(11, 23)} ${focused ? 'focused' : live ? 'shown' : 'hidden'}`
         + ` (active=${this.panel.active} visible=${this.panel.visible} window=${window})`);
       if (this.focusLog.length > 50) this.focusLog.shift();
-      this.hooks.focusChanged(focused);
+      this.hooks.focusChanged(live, focused);
     }
   }
 
@@ -160,7 +166,7 @@ export class DashboardPanel implements vscode.Disposable {
       revision: state?.revision ?? 'HEAD',
       lastSuccess: state?.lastSuccess ?? null,
       lastError: state?.lastError ?? null,
-      focused: state?.focused ?? false,
+      live: state?.live ?? false,
     };
   }
 
@@ -212,7 +218,7 @@ export class DashboardPanel implements vscode.Disposable {
     this.historyQueue = [];
     void vscode.commands.executeCommand('setContext', 'superwatch.active', false);
     for (const d of this.disposables.splice(0)) d.dispose();
-    this.hooks.focusChanged(false);
+    this.hooks.focusChanged(false, false);
     this.hooks.disposed();
   }
 

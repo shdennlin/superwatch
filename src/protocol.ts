@@ -11,7 +11,7 @@ export type Summary = {
   revision: string;
   lastSuccess: string | null;
   lastError: { message: string; at: string } | null;
-  focused: boolean;
+  live: boolean;
   /** Branch colour groups from the user's settings. */
   branches: BranchGroups;
   /** Ticket numbers that make checkouts one feature (`superwatch.ticketPattern`). */

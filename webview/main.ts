@@ -1,5 +1,6 @@
 /** Browser entry. Acquires the VS Code API exactly once, applies host messages and
  * renders with safe DOM only. */
+import { staleFetchNote } from '../src/age';
 import { element, text } from './dom';
 import type { DetailsMessageEntry, WorkingMessageEntry } from '../src/protocol';
 import { REPO_PAGE_ROWS, groupByOptions, historyFor, pageSources, resolveSelector, type TabView } from '../src/pages/model';
@@ -351,7 +352,8 @@ function overview(s: BrowserState): HTMLElement {
   const bar = s.pages
     ? element('div', 'page-bar', [groupBar(s, 'overview'), search, columnsButton, ...worktreesButton, line])
     : element('div', 'page-bar', [search, line]);
-  return element('div', 'overview-page', [bar, table]);
+  const stale = staleFetchNote(snapshot.repositories, Date.now());
+  return element('div', 'overview-page', [bar, ...(stale ? [text('p', stale, 'muted fetch-note')] : []), table]);
 }
 
 function repositoryActions(pageId: string, repoId: string, checkoutId: string) {

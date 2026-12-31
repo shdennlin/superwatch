@@ -33,9 +33,9 @@ try {
   run([path.join(root, 'scripts/build-webview.mjs')]);
   mkdirSync(path.join(staging, 'media'));
   for (const file of ['main.js', 'styles.css']) copyFileSync(path.join(root, 'media', file), path.join(staging, 'media', file));
-  // The extension icon and the panel's tab icons (sources in assets/, tracked).
+  // The extension, Activity Bar and panel tab icons (sources in assets/, tracked).
   mkdirSync(path.join(staging, 'assets'));
-  for (const file of ['icon.png', 'tab-dark.svg', 'tab-light.svg']) copyFileSync(path.join(root, 'assets', file), path.join(staging, 'assets', file));
+  for (const file of ['icon.png', 'activity.svg', 'tab-dark.svg', 'tab-light.svg']) copyFileSync(path.join(root, 'assets', file), path.join(staging, 'assets', file));
   mkdirSync(path.join(staging, 'native-bin', target), { recursive: true });
   copyFileSync(binary, path.join(staging, 'native-bin', target, 'superwatch.node'));
   copyFileSync(path.join(root, 'README.md'), path.join(staging, 'README.md'));

@@ -53,6 +53,22 @@
     "typescript": "^5.4.0"
   },
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "superwatch", "title": "Superwatch", "icon": "assets/activity.svg" }
+      ]
+    },
+    "views": {
+      "superwatch": [
+        { "id": "superwatch.start", "name": "Superwatch" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "superwatch.start",
+        "contents": "See every repository and worktree of your superproject on one page.\n[Open Dashboard](command:superwatch.open)"
+      }
+    ],
     "commands": [
       {
         "command": "superwatch.open",

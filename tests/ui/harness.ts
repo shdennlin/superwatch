@@ -244,7 +244,7 @@ function initial(): HostMessage {
     revision: 'HEAD',
     lastSuccess: fixture === 'loading' || fixture === 'no-root' ? null : fixture === 'demo' ? new Date().toISOString() : '2026-11-17T01:00:00.000Z',
     lastError: fixture === 'refresh-failed' ? { message: 'disk went away', at: '2026-11-17T01:00:10.000Z' } : null,
-    focused: true,
+    live: true,
     branches: { integration: ['develop'], main: params.get('main')?.split(',') ?? ['main'] },
     tickets: ticketSetting(params.get('tickets') ?? undefined),
   };

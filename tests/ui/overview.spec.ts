@@ -445,3 +445,27 @@ test('the repository page summary has its compare button, not the Overview icon'
   await expect(page.getByRole('button', { name: /^Compare \S+ with origin\// })).toBeVisible();
   await expect(page.locator('button.base-diff')).toHaveCount(0);
 });
+
+test('an old fetch is said once above the table and on each upstream cell; a recent one only on the cell', async ({ page }) => {
+  await open(page);
+  await expect(overview(page)).toBeVisible();
+  await expect(page.locator('.fetch-note')).toHaveCount(0);
+  const fetched = (daysAgo: number) => page.evaluate((days) => {
+    const send = window.__send;
+    window.__send = (message) => {
+      if (message.type === 'snapshot' && message.snapshot) {
+        const at = Math.floor(Date.now() / 1000) - days * 86_400 - 60;
+        message.snapshot = { ...message.snapshot, repositories: message.snapshot.repositories.map((r) =>
+          (r.relativePath === 'services/m04' ? { ...r, lastFetch: at } : r)) };
+      }
+      send(message);
+    };
+    (window as unknown as { __refresh(): void }).__refresh();
+    window.__send = send;
+  }, daysAgo);
+  await fetched(3);
+  await expect(page.locator('.fetch-note')).toContainText('3d ago (services/m04)');
+  await expect(row(page, 'services/m04').locator('td[data-column="upstream"]')).toHaveAttribute('title', /Last fetch 3d ago/);
+  await fetched(0);
+  await expect(page.locator('.fetch-note')).toHaveCount(0);
+});

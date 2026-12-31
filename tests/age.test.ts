@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { recencyBucket, shortAge } from '../src/age';
+import { recencyBucket, shortAge, staleFetchNote } from '../src/age';
 
 const now = 1_800_000_000_000;
 const before = (seconds: number) => now / 1000 - seconds;
@@ -33,4 +33,14 @@ test('recency buckets: <6h, <1d, <5d, <14d, >14d, with the freshest level at 0',
   expect(recencyBucket(before(5 * 86_400), now)).toEqual({ label: '<14d', level: 3 });
   expect(recencyBucket(before(14 * 86_400), now)).toEqual({ label: '>14d', level: 4 });
   expect(recencyBucket(before(-3600), now)).toEqual({ label: '<6h', level: 0 });
+});
+
+test('a fetch older than a day is named, the oldest first; newer and never fetched say nothing', () => {
+  const now = 10 * 86_400 * 1000;
+  const at = (daysAgo: number) => 10 * 86_400 - daysAgo * 86_400;
+  expect(staleFetchNote([{ relativePath: '.', lastFetch: at(0.5) }, { relativePath: 'a' }], now)).toBeNull();
+  expect(staleFetchNote([{ relativePath: '.', lastFetch: at(2) }, { relativePath: 'core', lastFetch: at(5) }], now))
+    .toBe('Upstream counts are as of each repository’s last fetch; the oldest was 5d ago (core).');
+  expect(staleFetchNote([{ relativePath: '.', lastFetch: at(1) }], now))
+    .toBe('Upstream counts are as of each repository’s last fetch; the oldest was 1d ago (superproject).');
 });

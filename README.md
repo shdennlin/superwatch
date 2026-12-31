@@ -25,7 +25,9 @@ in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 ## What it reads and what it changes
 
 Superwatch reads repositories locally with a bundled native engine. It never fetches or pushes,
-so anything about a remote is as of your last fetch.
+so anything about a remote is as of your last fetch. The Overview says when that was once it
+is a day old. It reads while its tab is on screen (every 10 s, or every 30 s when you are working
+somewhere else) and not at all while the tab is hidden.
 
 It changes a repository in one case only: **Delete Worktree** and **Delete Branch** in the
 right-click menu, after you confirm, through VS Code's own Git extension.
@@ -140,7 +142,8 @@ the workspace (for Remote SSH or containers, the remote host, not your own machi
 code --install-extension superwatch-<version>-darwin-arm64.vsix
 ```
 
-Then run **Superwatch: Open Dashboard** in a trusted workspace.
+Then click the Superwatch icon in the Activity Bar, or run **Superwatch: Open Dashboard**, in a
+trusted workspace.
 
 Published for Apple Silicon Macs only (`darwin-arm64`), tested on macOS 26.7 with VS Code 1.146.
 VS Code ^1.90.0 is declared, but 1.90 itself is not verified. For Intel Macs, Windows or Linux there

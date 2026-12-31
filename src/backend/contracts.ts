@@ -80,6 +80,8 @@ export type WebRemote = { host: string; owner: string; name: string };
 export type LooseBranch = { name: string; tip: string; merged: boolean };
 export type Repository = {
   looseBranches?: LooseBranch[];
+  /** When a fetch last ran (seconds since the epoch); absent when it never has. */
+  lastFetch?: number;
   id: string; parentId: string | null; relativePath: string; parentCommit: string | null;
   pointer: Field<Pointer> | null; checkouts: Checkout[];
   issues: { code: IssueCode; message: string }[];

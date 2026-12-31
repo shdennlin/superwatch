@@ -436,6 +436,7 @@ td[data-column="ci"] .link.ci-run { padding: 0; }
 .has-popover.interactive > .popover::after { bottom: -8px; }
 .github-line { margin: 0; }
 .overview-page > .github-line { margin: 4px 0 0; }
+.overview-page > .fetch-note { margin: 4px 0 0; }
 
 /* Repository groups: "Group by" bar and collapsible sections (Overview rows, wall grids).
    Each section has a colour (--lane): groups take the lane palette in turn, Needs

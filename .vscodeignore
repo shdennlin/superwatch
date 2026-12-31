@@ -7,6 +7,7 @@
 !media/main.js
 !media/styles.css
 !assets/icon.png
+!assets/activity.svg
 !assets/tab-dark.svg
 !assets/tab-light.svg
 !native-bin/**/superwatch.node

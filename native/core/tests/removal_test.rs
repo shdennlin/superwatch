@@ -185,3 +185,40 @@ fn a_repository_lists_the_local_branches_no_checkout_holds() {
         fx.git_at(&top, &["rev-parse", "half-done"])
     );
 }
+
+#[test]
+fn a_repository_says_when_it_was_last_fetched_from_any_of_its_worktrees() {
+    let fx = Fixture::new();
+    let origin = fx.init_at("origin");
+    fx.commit_at(&origin, "first");
+    let top = fx.init_at("top");
+    fx.commit_at(&top, "first");
+    let last_fetch = || {
+        let engine = Engine::new(GixAdapter, &EngineOptions::default()).unwrap();
+        let request = SnapshotRequest {
+            generation: 1,
+            root_id: "root-1".into(),
+            revision: "HEAD".into(),
+            policies: vec![],
+        };
+        let stop = Stop::new(Instant::now() + Duration::from_secs(60));
+        let result = snapshot(&engine, &top, &request, &stop).unwrap();
+        result.snapshot.repositories[0].last_fetch
+    };
+    assert_eq!(last_fetch(), None, "never fetched");
+
+    fx.git_at(
+        &top,
+        &["worktree", "add", "--quiet", "-b", "side", "../side"],
+    );
+    let allow = ["-c", "protocol.file.allow=always", "fetch", "--quiet"];
+    let from = origin.to_str().unwrap();
+    // A fetch run inside a linked worktree writes that worktree's own FETCH_HEAD.
+    fx.git_at(&fx.path().join("side"), &[&allow[..], &[from]].concat());
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs() as i64;
+    let fetched = last_fetch().expect("fetched in a linked worktree");
+    assert!((now - fetched).abs() < 120, "{fetched} is not about {now}");
+}

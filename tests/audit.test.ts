@@ -189,3 +189,13 @@ test('the panel can be restored after a reload: activation event and serializer'
   const host = readFileSync(join(root, 'src/extension.ts'), 'utf8');
   assert.match(host, /registerWebviewPanelSerializer\(DashboardPanel\.viewType,/);
 });
+
+test('the Activity Bar opens the dashboard: a view with a welcome button and its own icon', () => {
+  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const [container] = manifest.contributes.viewsContainers.activitybar;
+  const [view] = manifest.contributes.views[container.id];
+  const welcome = manifest.contributes.viewsWelcome.find((w: { view: string }) => w.view === view.id);
+  assert.match(welcome.contents, /\(command:superwatch\.open\)/);
+  assert.match(readFileSync(join(root, container.icon), 'utf8'), /<svg/);
+  assert.ok(readFileSync(join(root, 'src/extension.ts'), 'utf8').includes(`registerTreeDataProvider<vscode.TreeItem>('${view.id}'`));
+});

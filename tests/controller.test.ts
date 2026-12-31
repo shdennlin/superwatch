@@ -78,7 +78,7 @@ test('a selected root is registered and refreshed only while focused', async () 
   assert.equal(await h.controller.selectRoot('/repo'), true);
   await flush();
   assert.equal(h.client.sent.filter((s) => s.body.op === 'snapshot').length, 0, 'no read while unfocused');
-  h.controller.setFocused(true);
+  h.controller.setLive(true);
   await flush();
   const snapshots = h.client.sent.filter((s) => s.body.op === 'snapshot');
   assert.equal(snapshots.length, 1);
@@ -106,7 +106,7 @@ test('switching roots releases the old root after invalidating it', async () => 
 test('an invalid revision keeps the active snapshot and revision', async () => {
   const h = setup();
   await h.controller.selectRoot('/repo');
-  h.controller.setFocused(true);
+  h.controller.setLive(true);
   await flush();
   const before = h.controller.state.snapshot;
   h.controller.selectRevision('nope');
@@ -124,7 +124,7 @@ test('a failed refresh keeps the data, marks the error and does not notify', asy
   let fail = false;
   const h = setup((g, body) => (fail && body.op === 'snapshot' ? err(g, 'io', 'disk went away') : defaultHandler(g, body)));
   await h.controller.selectRoot('/repo');
-  h.controller.setFocused(true);
+  h.controller.setLive(true);
   await flush();
   const data = h.controller.state.snapshot;
   fail = true;
@@ -139,7 +139,7 @@ test('policies are sent with snapshots and dispose releases everything once', as
   const h = setup();
   await h.controller.selectRoot('/repo');
   await h.settings.set('/repo', 'modules/core', { base: 'origin/main' });
-  h.controller.setFocused(true);
+  h.controller.setLive(true);
   await flush();
   const snapshot = h.client.sent.find((s) => s.body.op === 'snapshot')!.body;
   assert.deepEqual(snapshot.op === 'snapshot' && snapshot.policies,
@@ -165,12 +165,12 @@ test('visible histories follow the snapshot generation, deduplicate, and stop on
   await h.controller.selectRoot('/repo');
   h.controller.showHistories([key, { ...key }]);
   assert.equal(pending.length, 0, 'no history before focus and a snapshot');
-  h.controller.setFocused(true);
+  h.controller.setLive(true);
   await flush();
   assert.equal(pending.length, 1, 'two pages, one request');
   const snapshotGeneration = h.client.sent.find((s) => s.body.op === 'snapshot')!.generation;
   assert.equal(pending[0].generation, snapshotGeneration, 'history uses the snapshot generation');
-  h.controller.setFocused(false);
+  h.controller.setLive(false);
   await flush();
   assert.equal(h.controller.histories.get(key), undefined, 'blur cancelled the pending history');
 });
@@ -188,7 +188,7 @@ test('a custom wall reuses histories the All Wall already fetched for the same g
     } } as NativeResponse;
   }) as never;
   await h.controller.selectRoot('/repo');
-  h.controller.setFocused(true);
+  h.controller.setLive(true);
   await flush();
   h.controller.applyPage({ type: 'select', pageId: 'all-wall' });
   await flush();
@@ -228,7 +228,7 @@ test('commit details are read for the current generation and a newer selection c
   await controller.commitDetails('core', 'core-main', 'a'.repeat(40));
   assert.equal(entries.length, 0, 'no read before a snapshot');
   await controller.selectRoot('/repo');
-  controller.setFocused(true);
+  controller.setLive(true);
   await flush();
   const generation = controller.state.snapshot!.generation;
   void controller.commitDetails('core', 'core-main', 'a'.repeat(40));
@@ -258,7 +258,7 @@ test('a reloaded webview gets the already loaded histories and details again', a
     renderHistory: (entry) => histories.push(`${entry.key.repoId}:${entry.state}`),
   });
   await controller.selectRoot('/repo');
-  controller.setFocused(true);
+  controller.setLive(true);
   await flush();
   controller.showHistories([{ repoId: 'core', checkoutId: 'core-main', mode: 'recent', count: 20, radius: 5 }]);
   await flush();
@@ -292,7 +292,7 @@ test('commit details and file contents still arrive while a newer snapshot is be
     notifyError: () => undefined, renderDetails: (entry) => entries.push(entry),
   });
   await controller.selectRoot('/repo');
-  controller.setFocused(true);
+  controller.setLive(true);
   await flush();
   const applied = controller.state.snapshot!.generation;
   // A refresh has started: the client is at a newer generation; the snapshot is not in yet.
@@ -348,7 +348,7 @@ test('F: after a snapshot read fails, follow-up reads still answer under the sho
     renderDetails: (entry) => details.push(entry.state),
   });
   await controller.selectRoot('/repo');
-  controller.setFocused(true);
+  controller.setLive(true);
   await flush();
   const shown = controller.state.snapshot!.generation;
   failSnapshots = true;
@@ -385,7 +385,7 @@ test('#1, #8: a read stopped by blur or a restart reads no histories again; the 
   let retries = 0;
   controller.histories.retryStale = () => { retries += 1; };
   await controller.selectRoot('/repo');
-  controller.setFocused(true);
+  controller.setLive(true);
   await flush();
   client.hold = true;
   controller.refresh();
@@ -393,12 +393,12 @@ test('#1, #8: a read stopped by blur or a restart reads no histories again; the 
   const shown = controller.state.snapshot!.generation;
   // Blur stops the read: no history work may start. This core honoured the cancel (no
   // answer), so answers under the shown snapshot are current again (review 3 #1).
-  controller.setFocused(false);
+  controller.setLive(false);
   await flush();
   assert.equal(retries, 0, 'no reads after blur');
   assert.equal(client.current, shown, 'the core kept the shown snapshot');
   // A restart (refresh during a read) is the same: the next read follows at once.
-  controller.setFocused(true);
+  controller.setLive(true);
   await flush();
   controller.refresh();
   await flush();
@@ -445,7 +445,7 @@ for (const finishesAnyway of [false, true]) {
     let retries = 0;
     controller.histories.retryStale = () => { retries += 1; };
     await controller.selectRoot('/repo');
-    controller.setFocused(true);
+    controller.setLive(true);
     await flush();
     const repo = controller.state.snapshot!.repositories[0];
     client.hold = true;
@@ -454,7 +454,7 @@ for (const finishesAnyway of [false, true]) {
     await flush();
     const inFlight = client.current;
     const historiesBefore = client.sent.filter((s) => s.body.op === 'history').length;
-    controller.setFocused(false); // a diff editor opened from the panel takes focus
+    controller.setLive(false); // a diff editor opened from the panel takes focus
     await flush();
     client.hold = false;
     await controller.commitDetails(repo.id, repo.checkouts[0].id, 'b'.repeat(40));
@@ -487,7 +487,7 @@ function withStorage(handler: Handler, store = new Store()) {
 }
 const opened = async (controller: Controller) => {
   await controller.selectRoot('/repo');
-  controller.setFocused(true);
+  controller.setLive(true);
   await flush();
   return controller.pages.active;
 };
